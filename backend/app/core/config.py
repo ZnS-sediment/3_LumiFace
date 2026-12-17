@@ -22,7 +22,7 @@ MAX_DATASET_IMAGES = 1500
 # Frozen by scripts/calibrate_default_threshold.py; never fitted to a submitted test.
 DEFAULT_THRESHOLD = 0.435 if RECOGNITION_BACKBONE == "glintr100" else 0.45
 DEFAULT_THRESHOLD_POLICY = "glintr100-development-balanced-v1" if RECOGNITION_BACKBONE == "glintr100" else "legacy-uncalibrated"
-ALGORITHM_VERSION = "lumiface-1.4"
+ALGORITHM_VERSION = "lumiface-1.5"
 
 
 def prepare_storage() -> None:

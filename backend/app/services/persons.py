@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.algorithms.face_detector import engine
 from app.algorithms.face_recognizer import unit
+from app.algorithms.recognition import recover_faces
 from app.algorithms.light_analysis import analyze
 from app.core.config import DATA
 from app.core.errors import AppError
@@ -68,6 +69,8 @@ def register(
             raise AppError(f"第 {index + 1} 张照片重复，或已用于校准/测试", 409)
         seen.add(hash_value)
         faces = engine.infer(image)
+        if not faces:
+            faces = recover_faces(image)
         if len(faces) != 1:
             raise AppError(
                 f"第 {index + 1} 张照片检测到 {len(faces)} 张人脸；注册必须恰有一张人脸", 422
@@ -140,6 +143,8 @@ def gallery(db: Session, target: int | None = None) -> list[dict]:
                 if digest(image) != sample.digest:
                     raise AppError("注册照片校验不一致，无法更新人脸特征", 409)
                 faces = engine.infer(image)
+                if not faces:
+                    faces = recover_faces(image)
                 if len(faces) != 1:
                     raise AppError("注册照片无法确定唯一人脸，请重新注册相关样本", 409)
                 cached = FaceEncoding(model_fingerprint=engine.fingerprint, embedding=faces[0]["embedding"])
@@ -148,7 +153,10 @@ def gallery(db: Session, target: int | None = None) -> list[dict]:
             vectors.append(unit(cached.embedding))
         if vectors:
             template = unit(np.mean(vectors, axis=0))
-            result.append({"id": person.id, "name": person.name, "embedding": template.tolist()})
+            entry = {"id": person.id, "name": person.name, "embedding": template.tolist()}
+            if len(vectors) > 1:
+                entry["references"] = [v.tolist() for v in vectors]
+            result.append(entry)
     if changed:
         db.commit()
     return result

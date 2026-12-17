@@ -7,8 +7,8 @@ import ResultImage from '../components/ResultImage.vue'
 import MethodSelect from '../components/MethodSelect.vue'
 import { post, imageForm, useTask, number } from '../api/client'
 const file = ref<File>(),
-  enabled = ref(false),
-  method = ref('gamma'),
+  enabled = ref(true),
+  method = ref('robust'),
   result = ref<any>(null)
 const { busy, run } = useTask()
 function execute() {

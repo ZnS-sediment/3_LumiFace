@@ -77,7 +77,7 @@ test('必填校验：图像处理、身份验证及实验缺项不提交', async
   )
   await page.goto('/experiments')
   const form = page.locator('.image-batch-card')
-  await expect(form.getByRole('checkbox')).toHaveCount(4)
+  await expect(form.getByRole('checkbox')).toHaveCount(5)
   for (const checkbox of await form.locator('label.el-checkbox').all()) {
     if (await checkbox.getByRole('checkbox').isChecked()) await checkbox.click()
   }

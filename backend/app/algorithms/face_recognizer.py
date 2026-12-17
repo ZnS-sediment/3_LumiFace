@@ -2,6 +2,9 @@ import numpy as np
 from app.core.errors import AppError
 
 
+REFERENCE_WEIGHT = .4
+
+
 def unit(vector: list | np.ndarray) -> np.ndarray:
     v = np.asarray(vector, dtype=np.float32).reshape(-1)
     n = float(np.linalg.norm(v))
@@ -10,11 +13,15 @@ def unit(vector: list | np.ndarray) -> np.ndarray:
     return v / n
 
 
-def match(embedding: list | np.ndarray, gallery: list[dict], threshold: float) -> dict:
+def match(embedding: list | np.ndarray, gallery: list[dict], threshold: float, *, multi_view: bool = False) -> dict:
     probe = unit(embedding)
     candidates = []
     for person in gallery:
         score = float(np.clip(probe @ unit(person["embedding"]), -1, 1))
+        if multi_view and person.get("references"):
+            # Retain support from the centroid, not just the highest single view.
+            closest = max(float(probe @ unit(v)) for v in person["references"])
+            score = float(np.clip((1 - REFERENCE_WEIGHT) * score + REFERENCE_WEIGHT * closest, -1, 1))
         candidates.append({"person_id": person["id"], "name": person["name"], "similarity": score})
     candidates.sort(key=lambda row: (-row["similarity"], row["person_id"]))
     best = candidates[0] if candidates else None

@@ -4,10 +4,9 @@
 
 ## 运行
 
-已安装环境的项目位于 `/home/zns/3_LumiFace`：
+进入项目根目录，已安装环境时运行：
 
 ```bash
-cd /home/zns/3_LumiFace
 bash scripts/start.sh
 ```
 
@@ -20,6 +19,15 @@ PYTHON_BIN=python3.11 bash scripts/setup.sh
 ```
 
 安装脚本包含开发测试依赖。`backend/requirements.txt` 是运行依赖，`requirements-dev.txt` 额外包含测试工具；`requirements-lock.txt` 保存已验证环境的完整快照。模型从官方 InsightFace release 下载，不在 API 调用中隐式下载。
+
+## 多视图识别与自动对照
+
+人脸检测、身份确认和网页多图测试默认使用 **多视图增强**（`robust`）。该模式在原图和校正图上检测，横向拉伸并镜像以补检侧脸，纵向拉伸以补检俯仰角度；把检测框和五点坐标还原到原图后去重。分别提高眼部和下脸关键点的对齐权重，减少口罩或眼镜造成的定位偏差。原始特征占 50%，两路局部增强特征各占 25%。偏色使用限幅白平衡；根据曝光和局部明暗选择 Gamma、Retinex 和 CLAHE。无法还原完全遮挡或已经饱和的细节。
+
+- **注册**：每人 1–10 张单人照片，建议包含清晰正脸、日常遮挡及多角度参考。多参考时按身份平均模板相似度 60% 和最近参考相似度 40% 计分；保留未知身份拒识。不以测试场景、姓名或真实标签选择算法。
+- **评估**：在「实验评估 → 新建测试」核对身份和场景，再到「测试结果 → 公开方法对照」查看同一批数据的正确识别率、未知误接受率、平均耗时及分场景差值。场景标签仅作分组，不是口罩/眼镜属性分类结果。不联网传图，不套用论文分数。
+- **对照来源**：[ArcFace 原论文](https://arxiv.org/abs/1801.07698) 和 [OpenCV 全局直方图均衡化](https://docs.opencv.org/4.x/d5/daf/tutorial_py_histogram_equalization.html)。分别用原图和仅均衡 Y 通道的查询图，在相同 SCRFD、ArcFace 权重、图库与评分规则上实测；不是两个独立训练的识别网络。
+- **验证**：`.venv/bin/python scripts/smoke_multiview.py` 在临时库用同一张公开样例的合成遮挡、平面形变与光照变体检查十类输入。平面形变不等于真实三维姿态，结果不能证明泛化能力。默认沿用旧开发集判定值，新方案未在真实场景重新校准；部署前请用独立拍摄、含未知人员的校准集和测试集验证。
 
 ## 功能与演示
 
@@ -57,6 +65,6 @@ CLAHE 识别在对齐人脸上处理光照并融合镜像特征；Gamma、Retine
 
 浏览器测试使用临时数据库与真实本地模型，不操作正式身份库。详细检查结果见 [验证记录](docs/verification.md)。
 
-公开研究的固定协议、原始预测与复现方式见 [公开基准协议](docs/public-benchmark-protocol.md)；历史算法用于读取及复现既有研究，网页提供三种增强方法。
+公开研究的固定协议、原始预测与复现方式见 [公开基准协议](docs/public-benchmark-protocol.md)；历史算法用于读取及复现既有研究，网页提供多视图增强和原有三种增强方法。
 
 更多说明：[部署](docs/deployment.md) · [架构](docs/architecture.md) · [算法](docs/algorithms.md) · [API](docs/api.md) · [数据许可](docs/datasets-and-licenses.md) · [报告初稿](docs/project-report.md)。

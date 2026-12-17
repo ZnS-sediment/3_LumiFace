@@ -112,7 +112,7 @@ def test_fusion_configuration_is_frozen_per_new_run(client, model):
     assert run["config"]["recognition_policy"] == RECOGNITION_POLICY
     assert run["config"]["enhanced_feature_weight"] is None
     assert run["config"]["recognition_parameters"]["gamma"] == {"mode": "aligned_fusion", "enhanced_weight": .3}
-    assert run["config"]["environment"]["algorithm_version"] == "lumiface-1.4"
+    assert run["config"]["environment"]["algorithm_version"] == "lumiface-1.5"
 
 
 def test_legacy_worker_config_keeps_strict_multiple_face_failure(client, model):

@@ -22,6 +22,11 @@ export async function post<T = any>(path: string, data?: unknown): Promise<T> {
 }
 export const methods = [
   {
+    value: 'robust',
+    label: '多视图增强（遮挡与复杂光照）',
+    description: '自动校正偏色、强光和阴影。检测与识别时额外尝试侧脸、俯仰视角，减轻口罩或眼镜遮挡的影响。',
+  },
+  {
     value: 'gamma',
     label: 'Gamma 校正（低照度）',
     description: '根据图片亮度自动计算 Gamma，侧重提亮低照度照片。',
@@ -48,11 +53,17 @@ export const scenes: Record<string, string> = {
   low_light: '低照度',
   backlight: '逆光',
   uneven: '光照不均',
+  overexposed: '强光 / 过曝',
+  colored_light: '颜色光',
+  mask: '戴口罩',
+  glasses: '戴眼镜',
+  profile: '侧脸',
+  looking_down: '俯视',
+  looking_up: '仰视',
 }
 export function sceneLabel(value: string) {
   const historical: Record<string, string> = {
     infrared: '红外补光（历史数据）',
-    overexposed: '局部过曝（历史数据）',
   }
   return scenes[value] || historical[value] || value
 }

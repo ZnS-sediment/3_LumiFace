@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.algorithms.enhancement import enhance, resolve_options
 from app.algorithms.face_detector import annotate, detect, engine, public_faces
 from app.algorithms.face_recognizer import match, summarize_matches
-from app.algorithms.recognition import recognition_faces, RECOGNITION_POLICY
+from app.algorithms.recognition import recognition_faces, RECOGNITION_POLICY, ROBUST_POLICY, ROBUST_STEP
 from app.algorithms.light_analysis import analyze
 from app.core.config import DATA, MAX_ARCHIVE, ROOT, DEFAULT_THRESHOLD, DEFAULT_THRESHOLD_POLICY, MAX_DATASET_IMAGES
 from app.core.errors import AppError
@@ -151,7 +151,7 @@ def process(file: UploadFile = File(...), options: str = Form("{}")) -> dict:
 
 @router.post("/face/detect", response_model=Response)
 def face_detect(
-    file: UploadFile = File(...), options: str = Form("{}"), db: Session = Depends(get_db)
+    file: UploadFile = File(...), options: str = Form('{"method":"robust"}'), db: Session = Depends(get_db)
 ) -> dict:
     params = options_from_json(options)
     _, image = read_upload(file)
@@ -159,7 +159,7 @@ def face_detect(
     start = time.perf_counter()
     processed, steps = enhance(image, params)
     enhancement_ms = (time.perf_counter() - start) * 1000
-    result = detect(processed)
+    result = detect(processed, original=image if params.method == "robust" else None)
     result["enhancement_ms"] = enhancement_ms
     result["total_ms"] = result["elapsed_ms"] + enhancement_ms
     db.add(
@@ -284,11 +284,14 @@ def recognize(
         if params.auto_parameters and params.method != "original" else "processed-v1"
     )
     faces = recognition_faces(image, processed, policy, enhancement_method=params.method)
-    if policy == RECOGNITION_POLICY:
+    if params.method == "robust":
+        policy = ROBUST_POLICY
+        steps.append(ROBUST_STEP)
+    elif policy == RECOGNITION_POLICY:
         steps.append("对齐后按人脸处理光照并融合镜像特征" if params.method == "clahe" else "同位置对齐，融合原图与增强特征")
     if not faces:
         raise AppError("未检测到人脸，请更换图片", 422)
-    matches = [match(face["embedding"], templates, threshold) for face in faces]
+    matches = [match(face["embedding"], templates, threshold, multi_view=params.method == "robust") for face in faces]
     result = summarize_matches(matches, threshold)
     elapsed = (time.perf_counter() - start) * 1000
     result.update(
@@ -324,7 +327,7 @@ def recognize(
 def verify(
     file: UploadFile = File(...),
     person_id: int = Form(...),
-    options: str = Form("{}"),
+    options: str = Form('{"method":"robust"}'),
     threshold: float = Form(DEFAULT_THRESHOLD),
     db: Session = Depends(get_db),
 ) -> dict:
@@ -334,7 +337,7 @@ def verify(
 @router.post("/recognition/identify", response_model=Response)
 def identify(
     file: UploadFile = File(...),
-    options: str = Form("{}"),
+    options: str = Form('{"method":"robust"}'),
     threshold: float = Form(DEFAULT_THRESHOLD),
     db: Session = Depends(get_db),
 ) -> dict:

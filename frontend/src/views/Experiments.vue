@@ -89,6 +89,22 @@ const summaryRows = computed(() =>
       : (value as any).scenes[summaryScene.value]),
   })),
 )
+function scope(value: any) {
+  return summaryScene.value === 'all' ? value.overall : value.scenes[summaryScene.value]
+}
+function difference(value: number | null | undefined) {
+  if (value == null) return '未评估'
+  return (value > 0 ? '+' : '') + (value * 100).toFixed(1) + ' 个百分点'
+}
+const comparisonRows = computed(() => {
+  const record = selected.value
+  if (!record?.comparison) return []
+  return Object.entries(record.comparison).map(([key, value]) => ({
+    key,
+    ...record.config.comparison[key],
+    ...scope(value),
+  }))
+})
 const errorRows = computed(() =>
   Object.entries(selected.value?.error_summary || {}).map(([method, value]) => {
     const stats =
@@ -274,8 +290,37 @@ onBeforeUnmount(() => clearInterval(timer))
               ><template #default="{ row }">{{ number(row.mean_ms) }} ms</template></el-table-column
             >
           </el-table>
+          <section v-if="comparisonRows.length" class="control-report" aria-label="公开方法对照">
+            <h3>公开方法对照 · {{ summaryScene === 'all' ? '全部场景' : sceneLabel(summaryScene) }}</h3>
+            <p class="muted">同一批图片、身份库和识别模型，均为本次本地实测。差值为所选方法减去对照；正确识别率越高越好，未知误接受率越低越好。</p>
+            <el-table :data="comparisonRows">
+              <el-table-column label="对照方法 / 来源" min-width="200">
+                <template #default="{ row }">
+                  <a :href="row.source" target="_blank" rel="noopener noreferrer">{{ row.label }} ↗</a>
+                </template>
+              </el-table-column>
+              <el-table-column prop="images" label="图片数" width="90" />
+              <el-table-column label="正确识别率" min-width="125">
+                <template #default="{ row }">{{ percent(row.confirmation_rate) }}</template>
+              </el-table-column>
+              <el-table-column label="未知误接受率" min-width="135">
+                <template #default="{ row }">{{ percent(row.unknown_far) }}</template>
+              </el-table-column>
+              <el-table-column label="平均耗时" min-width="115">
+                <template #default="{ row }">{{ number(row.mean_ms) }} ms</template>
+              </el-table-column>
+            </el-table>
+            <div v-for="row in summaryRows" :key="row.method" class="control-deltas">
+              <strong>{{ methodLabel(row.method) }}</strong>
+              <p v-for="base in comparisonRows" :key="base.key">
+                相比 {{ base.label }}：正确识别率 {{ difference(scope(selected.summary[row.method].vs_baseline[base.key])?.confirmation_rate) }}，
+                未知误接受率 {{ difference(scope(selected.summary[row.method].vs_baseline[base.key])?.unknown_far) }}
+              </p>
+            </div>
+          </section>
           <p class="muted">
             正确识别率包含漏检、拒识和认错的已知图片；未知身份另统计误接受率。模拟光照结果仅用于演示。
+            <template v-if="selected.config.methods.includes('robust')">多视图使用加权对齐和镜像融合，重度遮挡、极端角度或高光饱和仍可能导致漏检或拒识。</template>
             <template v-if="['aligned-fusion-v2', 'aligned-fusion-v3', 'face-local-v4'].includes(selected.config.recognition_policy)">
               <template v-if="selected.config.recognition_policy === 'face-local-v4'">CLAHE 使用人脸局部增强及镜像特征融合；Gamma、Retinex 融合原图与增强特征。</template>
               <template v-else>增强组采用原图与增强特征融合。</template>
@@ -467,6 +512,10 @@ onBeforeUnmount(() => clearInterval(timer))
   /></el-dialog>
 </template>
 <style scoped>
+.control-report { margin: 24px 0; border-top: 1px solid #dce1e7; padding-top: 8px; }
+.control-report a { color: #145da0; }
+.control-deltas { border-left: 3px solid #4786bd; padding: 4px 14px; margin: 16px 0; font-size: 14px; }
+.control-deltas p { margin: 6px 0 0; line-height: 1.6; }
 .error-summary {
   margin-top: 24px;
   padding-top: 22px;

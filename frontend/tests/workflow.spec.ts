@@ -301,7 +301,7 @@ test('多图识别测试：多选、目录标签、逐图结果、连续测试�
   await expect(current.getByRole('heading', { level: 2 })).toContainText(first.name)
   await expect(current.getByText('已完成', { exact: true })).toBeVisible()
   const firstSaved = (await (await page.request.get('/api/experiment/' + first.id)).json()).data
-  expect(firstSaved.summary.original.overall.known).toBe(2)
+  expect(firstSaved.summary.robust.overall.known).toBe(2)
   expect(firstSaved.name).toMatch(/^多图测试 /)
   await page.getByRole('tab', { name: '新建测试', exact: true }).click()
   await form
@@ -322,22 +322,22 @@ test('多图识别测试：多选、目录标签、逐图结果、连续测试�
   await expect(current.getByText('已完成', { exact: true })).toBeVisible()
   const latest = (await (await page.request.get('/api/experiment/' + second.id)).json()).data
   expect(latest.progress).toBe(6)
-  expect(latest.summary.original.overall.known).toBe(3)
-  expect(latest.summary.original.overall.no_face).toBe(1)
-  expect(latest.summary.original.overall.confirmation_rate).toBe(
-    latest.summary.original.overall.correct / 3,
+  expect(latest.summary.robust.overall.known).toBe(3)
+  expect(latest.summary.robust.overall.no_face).toBe(1)
+  expect(latest.summary.robust.overall.confirmation_rate).toBe(
+    latest.summary.robust.overall.correct / 3,
   )
-  await expect(current).toContainText(latest.summary.original.overall.correct + ' / 3')
+  await expect(current).toContainText(latest.summary.robust.overall.correct + ' / 3')
   const errorsSection = current.getByRole('region', { name: '错误类型统计', exact: true })
   await expect(errorsSection.getByRole('article')).toHaveCount(2)
   const originalErrors = errorsSection.getByRole('article', {
-    name: '不增强（对照组）',
+    name: '多视图增强（遮挡与复杂光照）',
     exact: true,
   })
   await expect(
     originalErrors.locator('.error-type').filter({ hasText: '未检测到人脸' }).locator('dd'),
   ).toHaveText('1 张')
-  const errorStats = latest.error_summary.original.overall
+  const errorStats = latest.error_summary.robust.overall
   await expect(originalErrors.locator('.error-method-heading')).toContainText(
     errorStats.total_errors + ' 张异常 / 3 张',
   )
@@ -357,7 +357,7 @@ test('多图识别测试：多选、目录标签、逐图结果、连续测试�
   await expect(current.getByRole('link', { name: /导出逐图 CSV/ })).toHaveCount(0)
   await page.reload()
   await expect(current.getByRole('heading', { level: 2 })).toContainText(second.name)
-  await expect(current).toContainText(latest.summary.original.overall.correct + ' / 3')
+  await expect(current).toContainText(latest.summary.robust.overall.correct + ' / 3')
   const unchanged = (await (await page.request.get('/api/experiment/' + first.id)).json()).data
   expect(unchanged.summary).toEqual(firstSaved.summary)
   await page.getByRole('tab', { name: '历史记录', exact: true }).click()

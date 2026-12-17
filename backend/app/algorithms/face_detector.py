@@ -8,6 +8,7 @@ import numpy as np
 from app.core.config import MODEL_ROOT, MODEL_NAME, RECOGNITION_BACKBONE
 from app.core.errors import AppError
 from app.algorithms.face_recognizer import unit
+from app.algorithms.multiview import locate, weighted_crop
 from app.services.images import data_url
 
 
@@ -184,7 +185,14 @@ class FaceEngine:
                 for offset in range(0, len(faces), batch_size):
                     crops = []
                     for face in faces[offset:offset + batch_size]:
-                        crop = norm_crop(image, np.asarray(face["keypoints"], dtype=np.float32))
+                        points = np.asarray(face["keypoints"], dtype=np.float32)
+                        if method == "robust":
+                            for favor_eyes in (True, False):
+                                crop = weighted_crop(image, points, favor_eyes=favor_eyes)
+                                local, _ = enhance(crop, EnhanceOptions(method=method))
+                                crops.append(local if favor_eyes else cv2.flip(local, 1))
+                            continue
+                        crop = norm_crop(image, points)
                         local, _ = enhance(crop, EnhanceOptions(method=method, auto_parameters=True))
                         crops.extend([local, cv2.flip(local, 1)])
                     vectors = [unit(v).tolist() for v in self._app.models["recognition"].get_feat(crops)]
@@ -230,9 +238,10 @@ def public_faces(image: np.ndarray, faces: list[dict], crops: bool = True) -> li
     return result
 
 
-def detect(image: np.ndarray) -> dict:
+def detect(image: np.ndarray, *, original: np.ndarray | None = None) -> dict:
     start = time.perf_counter()
-    faces = engine.infer(image)
+    faces = (engine.detect_faces(image) if original is None else
+             locate(engine.detect_faces, image, engine.detect_faces(original)))
     elapsed = (time.perf_counter() - start) * 1000
     return {
         "faces": public_faces(image, faces),

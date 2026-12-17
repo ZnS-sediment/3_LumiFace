@@ -7,26 +7,27 @@ import os
 from pathlib import Path
 import threading
 import time
+from typing import get_args
 from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from app.algorithms.enhancement import enhance, resolve_options
-from app.algorithms.recognition import recognition_faces, RECOGNITION_POLICY, PREVIOUS_RECOGNITION_POLICY, LEGACY_FUSION_POLICY, ENHANCED_WEIGHT, LOCAL_POLICIES, METHOD_ENHANCED_WEIGHTS
+from app.algorithms.recognition import recognition_faces, RECOGNITION_POLICY, PREVIOUS_RECOGNITION_POLICY, LEGACY_FUSION_POLICY, ENHANCED_WEIGHT, LOCAL_POLICIES, recognition_parameters, ROBUST_STEP
 from app.algorithms.face_detector import engine
-from app.algorithms.face_recognizer import match
-from app.algorithms.metrics import aggregate, score_image, calibrate
+from app.services.comparison import BASELINES, controls, predictions as match_faces, summarize, differences
+from app.algorithms.metrics import score_image, calibrate
 from app.algorithms.evidence import assess_target
 from app.core.config import DEFAULT_THRESHOLD_POLICY, DATA, ALGORITHM_VERSION
 from app.core.errors import AppError
 from app.database.session import SessionLocal
 from app.models.entities import Dataset, Experiment, ExperimentResult, Calibration, Person
-from app.schemas.contracts import EnhanceOptions, ExperimentRequest
+from app.schemas.contracts import EnhanceOptions, ExperimentRequest, Scene
 from app.services.images import decode
 from app.services.persons import gallery
 
 RUN_LOCK = threading.Lock()
 CREATION_LOCK = threading.RLock()
-SCENES = ["normal", "low_light", "backlight", "infrared", "overexposed", "uneven"]
+SCENES = get_args(Scene)
 
 
 @contextmanager
@@ -122,6 +123,7 @@ def _create_experiment(db: Session, request: ExperimentRequest) -> tuple[Experim
     fingerprint = gallery_digest(templates)
     methods = list(dict.fromkeys(request.methods))
     thresholds = {method: request.threshold for method in methods}
+    control_thresholds = dict.fromkeys(BASELINES, request.threshold)
     calibration_real = False
     default_threshold = "threshold" not in request.model_fields_set
     threshold_policy = DEFAULT_THRESHOLD_POLICY if default_threshold else "explicit"
@@ -155,6 +157,9 @@ def _create_experiment(db: Session, request: ExperimentRequest) -> tuple[Experim
         if any(method not in calibration.thresholds for method in methods):
             raise AppError("校准记录未覆盖所选增强方法")
         thresholds = {method: calibration.thresholds[method] for method in methods}
+        if not BASELINES.keys() <= calibration.thresholds.keys():
+            raise AppError("校准未包含自动对照方法，请重新校准", 409)
+        control_thresholds = {key: calibration.thresholds[key] for key in BASELINES}
         calibration_real = previous.config["dataset"]["real_capture"]
         calibration_note = "使用独立校准集冻结的分方法阈值"
     config = {
@@ -166,6 +171,7 @@ def _create_experiment(db: Session, request: ExperimentRequest) -> tuple[Experim
         "split": dataset.split,
         "methods": methods,
         "thresholds": thresholds,
+        "comparison": {k: {**spec, "threshold": control_thresholds[k]} for k, spec in BASELINES.items()},
         "threshold_policy": "calibration" if request.calibration_id is not None else threshold_policy,
         "calibration_id": request.calibration_id,
         "calibration_note": calibration_note,
@@ -181,11 +187,8 @@ def _create_experiment(db: Session, request: ExperimentRequest) -> tuple[Experim
         "recognition_policy": RECOGNITION_POLICY if request.auto_parameters else "processed-v1",
         "enhanced_feature_weight": None,
         "recognition_parameters": {
-            m: ({"mode": "face_local_mirror", **LOCAL_POLICIES[m]}
-                if m in LOCAL_POLICIES else {"mode": "aligned_fusion", "enhanced_weight": METHOD_ENHANCED_WEIGHTS.get(m, ENHANCED_WEIGHT)}
-                if m != "original" else {"mode": "original"})
-            for m in methods
-        } if request.auto_parameters else {},
+            m: recognition_parameters(m, request.auto_parameters) for m in methods
+        },
         "protocol": dataset.manifest.get("protocol", {}),
         "localization_protocol": dataset.manifest.get("localization_protocol", "iou"),
         "iou_threshold": 0.5,
@@ -221,6 +224,7 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
             )
             engine.infer(first)
             grouped = {m: [] for m in record.config["methods"]}
+            control_rows = {key: [] for key in record.config.get("comparison", {})}
             names = {p["id"]: p["name"] for p in templates}
             for index, item in enumerate(dataset.manifest["items"]):
                 image = decode(
@@ -228,10 +232,14 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
                 )
                 policy = record.config.get("recognition_policy", "processed-v1")
                 shared_faces, shared_ms = None, 0.0
-                if policy in (RECOGNITION_POLICY, PREVIOUS_RECOGNITION_POLICY):
+                if control_rows or policy in (RECOGNITION_POLICY, PREVIOUS_RECOGNITION_POLICY):
                     shared_start = time.perf_counter()
                     shared_faces = engine.infer(image)
                     shared_ms = (time.perf_counter() - shared_start) * 1000
+                comparison = controls(image, shared_faces, shared_ms, templates, record.config,
+                                      item["faces"]) if control_rows else {}
+                for key, row in comparison.items():
+                    control_rows[key].append((item["scene"], row))
                 for method in record.config["methods"]:
                     start = time.perf_counter()
                     requested = EnhanceOptions(**record.config["parameters"][method])
@@ -247,31 +255,30 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
                         original_faces=shared_faces,
                         enhancement_method=method,
                     )
-                    if policy in (RECOGNITION_POLICY, PREVIOUS_RECOGNITION_POLICY, LEGACY_FUSION_POLICY) and method != "original":
+                    if method == "robust":
+                        steps.append(ROBUST_STEP)
+                    elif policy in (RECOGNITION_POLICY, PREVIOUS_RECOGNITION_POLICY, LEGACY_FUSION_POLICY) and method != "original":
                         steps.append("对齐后按人脸处理光照并融合镜像特征" if policy == RECOGNITION_POLICY and method in LOCAL_POLICIES else "同位置对齐，融合原图与增强特征")
-                    predictions = [
-                        {k: v for k, v in f.items() if k != "embedding"}
-                        | {
-                            "match": match(
-                                f["embedding"], templates, record.config["thresholds"][method]
-                            )
-                        }
-                        for f in faces
-                    ]
+                    predictions = match_faces(faces, templates, record.config["thresholds"][method],
+                                              multi_view=method == "robust")
                     method_ms = (time.perf_counter() - start) * 1000
-                    # Charge the original inference to EVERY method, including
-                    # cache hits: these are standalone costs, not free baselines.
-                    elapsed = method_ms + shared_ms
+                    # Charge shared inference only to methods that use the raw faces.
+                    uses_raw = method in ("original", "robust") or policy != "processed-v1"
+                    charged_ms = shared_ms if uses_raw else 0.
+                    elapsed = method_ms + charged_ms
                     detail = score_image(
                         item["faces"],
                         predictions,
                         elapsed,
                         protocol=record.config.get("localization_protocol", "iou"),
                     )
+                    # One copy per image keeps existing pagination and progress semantics.
+                    if comparison and method == record.config["methods"][0]:
+                        detail["comparison"] = comparison
                     detail["timing"] = {
-                        "original_inference_ms": shared_ms,
+                        "original_inference_ms": charged_ms,
                         "method_ms": method_ms,
-                        "accounting": "standalone_with_shared_original" if shared_faces is not None else "standalone",
+                        "accounting": "standalone_with_shared_original" if uses_raw and shared_faces is not None else "standalone",
                     }
                     detail["capture_id"] = item["capture_id"]
                     detail["steps"] = steps
@@ -328,10 +335,13 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
                     )
                     record.progress += 1
                     db.commit()
+            references = {k: summarize(rows, SCENES) for k, rows in control_rows.items()}
             summary = {}
             for method, rows in grouped.items():
-                scenes = {scene: aggregate([r for s, r in rows if s == scene]) for scene in SCENES}
-                summary[method] = {"overall": aggregate([r for _, r in rows]), "scenes": scenes}
+                summary[method] = summarize(rows, SCENES)
+                scenes = summary[method]["scenes"]
+                if references:
+                    summary[method]["vs_baseline"] = differences(summary[method], references)
                 if record.config.get("kind") == "image_batch":
                     summary[method]["overall"]["no_face"] = sum(
                         r.get("outcome") == "no_face" for _, r in rows
@@ -362,6 +372,8 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
                         coverage=coverage,
                     )
                 summary[method]["targets"] = targets
+            if references:
+                summary["_comparison"] = references
             record.summary = summary
             record.status = "completed"
             record.config = {**record.config, "finished_at": datetime.now(timezone.utc).isoformat()}
@@ -393,6 +405,17 @@ def save_calibration(db: Session, experiment_id: int, target_far: float) -> Cali
             )
         except ValueError as exc:
             raise AppError(str(exc), 422) from exc
+    for key in record.config.get("comparison", {}):
+        rows = db.scalars(select(ExperimentResult).where(
+            ExperimentResult.experiment_id == record.id,
+            ExperimentResult.method == record.config["methods"][0],
+        ))
+        try:
+            details[key] = calibrate(
+                [d for row in rows for d in row.detail["comparison"][key]["decisions"]], target_far
+            )
+        except ValueError as exc:
+            raise AppError(f"{key}: {exc}", 422) from exc
     result = Calibration(
         experiment_id=record.id,
         thresholds={m: d["threshold"] for m, d in details.items()},
@@ -452,7 +475,8 @@ def experiment_view(record: Experiment) -> dict:
         "progress": record.progress,
         "total": record.total,
         "config": record.config,
-        "summary": record.summary,
+        "summary": {k: v for k, v in record.summary.items() if k != "_comparison"},
+        "comparison": record.summary.get("_comparison", {}),
         "error": record.error,
         "created_at": record.created_at.isoformat(),
     }

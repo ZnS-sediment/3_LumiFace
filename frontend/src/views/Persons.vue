@@ -198,7 +198,7 @@ async function confirmDelete(rows: PersonSummary[], batch = false) {
       ></el-table
     >
     <div class="note">
-      注册照片须恰有一张可检测人脸。每次注册自动记录来源编号，无需手动设置。校准和测试仍需使用独立采集的照片。照片仅保存在本机。
+      注册照片须恰有一张可检测人脸。建议同一人同时提供清晰正脸、侧脸、俯仰及日常戴眼镜或口罩的照片，供多视图匹配。每次注册自动记录来源编号，无需手动设置。校准和测试仍需使用独立采集的照片。照片仅保存在本机。
     </div>
   </section>
   <el-dialog

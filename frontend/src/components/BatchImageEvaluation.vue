@@ -52,7 +52,7 @@ function previewFor(file: File) {
 watch(pageRows, releasePreviews)
 const filesInput = ref<HTMLInputElement>()
 const directoryInput = ref<HTMLInputElement>()
-const methods = ref(['original'])
+const methods = ref(['robust'])
 const testName = ref('')
 const applyPerson = ref<number | null>()
 const applyScene = ref('normal')
@@ -112,6 +112,13 @@ async function select(event: Event) {
         if (/低照|暗光|low[_ -]?light/i.test(path)) scene = 'low_light'
         else if (/逆光|backlight/i.test(path)) scene = 'backlight'
         else if (/光照不均|uneven/i.test(path)) scene = 'uneven'
+        else if (/强光|过曝|overexposed|strong[_ -]?light/i.test(path)) scene = 'overexposed'
+        else if (/颜色光|彩光|色光|colou?red[_ -]?light/i.test(path)) scene = 'colored_light'
+        else if (/口罩|mask/i.test(path)) scene = 'mask'
+        else if (/眼镜|glasses/i.test(path)) scene = 'glasses'
+        else if (/侧脸|profile/i.test(path)) scene = 'profile'
+        else if (/俯视|低头|looking[_ -]?down/i.test(path)) scene = 'looking_down'
+        else if (/仰视|抬头|looking[_ -]?up/i.test(path)) scene = 'looking_up'
         prepared.push({
           file,
           path,
@@ -304,6 +311,7 @@ function start() {
       </el-form-item>
 
     </el-form>
+    <p class="muted">每次自动对照原图 ArcFace 和全局直方图均衡化 + ArcFace，无需勾选。场景仅用于分组统计，请核对目录推断的标签。</p>
     <el-button type="primary" :loading="busy" :disabled="selecting || props.running" @click="start"
       >开始多图测试</el-button
     >
@@ -333,6 +341,8 @@ function start() {
   margin-top: 12px;
   flex-wrap: wrap;
 }
+.image-batch-settings :deep(.el-checkbox__label) { white-space: normal; overflow-wrap: anywhere; }
+.image-batch-settings :deep(.el-checkbox) { max-width: 100%; height: auto; min-height: 32px; }
 .image-batch-settings {
   margin-top: 20px;
 }

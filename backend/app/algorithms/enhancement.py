@@ -70,6 +70,41 @@ def normalize(image: np.ndarray, strength: float = 0.6) -> np.ndarray:
     return luminance_transform(image, (1 - strength) * y + strength * mapped)
 
 
+def robust_light(image: np.ndarray) -> tuple[np.ndarray, list[str]]:
+    """Correct cast and exposure separately, including on the aligned face."""
+    h, w = image.shape[:2]
+    scale = min(1, 512 / max(w, h))
+    sample = cv2.resize(image, (max(8, round(w * scale)), max(8, round(h * scale))))
+    if not sample.any() or sample.min() == 255:
+        return image.copy(), ["图像全黑或全白，无法恢复细节"]
+    means = np.array(cv2.mean(sample)[:3])
+    steps = []
+    if means.max() - means.min() > max(15, means.mean() * .36):
+        # Bounded gray-world gains: absent channels cannot be reconstructed.
+        gains = np.clip(means.mean() / np.maximum(means, 1), .55, 2.2)
+        lut = np.clip(np.arange(256)[:, None] * gains, 0, 255).astype(np.uint8)
+        image = cv2.LUT(image, lut.reshape(256, 1, 3))
+        sample = cv2.LUT(sample, lut.reshape(256, 1, 3))
+        steps.append("颜色光：限幅灰度世界白平衡")
+    stats = analyze(sample)
+    scene = stats["scene"]
+    if scene in ("backlight", "uneven"):
+        image = retinex(image, min(45, max(5, min(h, w) * .12)), .4)
+        steps.append("逆光 / 光照不均：局部照度补偿")
+    if stats["mean_brightness"] < 90 or stats["mean_brightness"] > 155 or scene == "overexposed":
+        g = resolve_options(image, EnhanceOptions(method="gamma", auto_parameters=True)).gamma
+        image = gamma(image, g)
+        steps.append(f"明暗校正 Gamma={g}（饱和细节不可恢复）")
+    # Tiny or nearly uniform tiles can push highlights back to saturation.
+    if stats["contrast"] < 2:
+        return image.copy(), steps + ["亮度近乎均匀，跳过局部对比度放大"]
+    local = clahe(image, 1.5)
+    weight = .25 if stats["mean_brightness"] > 155 else .65
+    return cv2.addWeighted(image, 1 - weight, local, weight, 0), steps + [
+        f"局部对比度 CLAHE clip=1.5，混合权重={weight}"
+    ]
+
+
 def resolve_options(image: np.ndarray, options: EnhanceOptions) -> EnhanceOptions:
     """Deterministic image-only tuning; never inspect identity labels or match scores.
 
@@ -134,6 +169,8 @@ def enhance(image: np.ndarray, options: EnhanceOptions) -> tuple[np.ndarray, lis
     options = resolve_options(image, options)
     prefix = "自动参数 " if automatic else ""
     method = options.method
+    if method == "robust":
+        return robust_light(image)
     if method == "original":
         return image.copy(), ["关闭增强"]
     if method == "gamma":

@@ -6,7 +6,7 @@
 
 成功：`{"data": ..., "message":"ok"}`。失败：`{"data":null,"message":"原因"}`。HTTP 400 格式错误、404 不存在、409 重复/关联冲突、413 太大、415 格式不支持、422 参数/人脸数量无效、503 模型缺失或不可加载。CSV、PNG 接口直接返回对应媒体。
 
-JSON 请求使用 Pydantic；图片接口 multipart/form-data。增强 options 是 JSON 字符串，例如 `{"method":"gamma","auto_parameters":true}`。支持 `original/gamma/clahe/retinex/exposure/normalize/adaptive`；参数详见算法说明。
+JSON 请求使用 Pydantic；图片接口 multipart/form-data。增强 options 是 JSON 字符串，例如 `{"method":"gamma","auto_parameters":true}`。支持 `robust/original/gamma/clahe/retinex/exposure/normalize/adaptive`；参数详见算法说明。
 
 ## 路由
 
@@ -21,7 +21,7 @@ JSON 请求使用 Pydantic；图片接口 multipart/form-data。增强 options �
 | POST /api/system/model/load | 无 | ready,model,providers,fingerprint,error |
 | POST /api/enhance/analyze | file | mean_brightness,histogram,underexposed_ratio,overexposed_ratio,contrast,illumination_unevenness,sharpness,scene |
 | POST /api/enhance/process | file,options | original/enhanced(data URL),before/after,steps,elapsed_ms,parameters（实际值）,parameter_mode |
-| POST /api/face/detect | file,options | 单路 faces,count,elapsed_ms,image,enhancement_ms,total_ms；只推理一次 |
+| POST /api/face/detect | file,options | 单路 faces,count,elapsed_ms,image,enhancement_ms,total_ms；robust 在多个视图检测并合并 |
 | POST /api/person/register | name,note,capture_id,files(可重复字段) | 人员与样本元信息 |
 | GET /api/person | q 可选 | 人员列表，不含特征 |
 | GET /api/person/lfw-dataset | 无 | 原 120 人 ZIP：240 张参考图、四类场景各 360 张查询图 |
@@ -100,7 +100,11 @@ protocol.capture_independence 为 session_disjoint / condition_disjoint / frame_
 
 新建多图测试的 labels 可包含可选 `name`，去除首尾空格后最多 100 字。省略、空字符串或仅空格时，继续使用原来的“多图测试 MM-DD HH:MM:SS”默认名称；填写时将显示名称与任务一同保存，不改写原始数据清单名称。
 
-自动参数的新实验同时冻结 `recognition_policy=aligned-fusion-v3` 和 `enhanced_feature_weight=0.3`；网页身份确认使用相同的融合路径。固定参数 API 与缺少该策略字段的历史配置继续使用 `processed-v1`。像素增强变换保持兼容，不根据标签挑选或切换预测。多脸存在性协议不能用于单脸阈值校准。模型状态返回实际会话 `inference_threads`，检测和识别均为 intra=2、inter=1。
+检测与身份确认省略 options 时默认使用 `robust`；显式选择 `original` 可关闭增强。批量图片省略 methods 时默认 [“robust”]。新实验的 `config.recognition_parameters` 按方法保存策略与权重；robust 始终使用 `multiview-v1`，其余方法沿用原有自动或固定配置。
+
+场景在原枚举上增加 `mask/glasses/profile/looking_down/looking_up/colored_light`，强光复用 `overexposed`。两种实验入口均自动执行 `arcface` 和 `he_arcface`，`config.comparison` 记录来源及阈值；完成后顶层 `comparison` 含各基线的 overall、scenes，`summary[method].vs_baseline[key]` 返回正确率、误接受率和平均毫秒数之差（无分母为 null）。每图首个所选方法的逐图记录附带 `comparison` 决策，进度与分页仍按图片数 × 所选方法数。启用独立校准时同时冻结两项对照阈值，旧版本校准需重做。旧结果不重算。
+
+像素增强变换保持兼容，不根据标签挑选或切换预测。多脸存在性协议不能用于单脸阈值校准。模型状态返回实际会话 `inference_threads`，检测和识别均为 intra=2、inter=1。
 
 `aligned-fusion-v3` 的逐图结果新增 `timing`：`original_inference_ms` 为共享原图成本，`method_ms` 为该方法其余计算，`accounting=standalone_with_shared_original`。`elapsed_ms` 为两者之和，不因缓存而少计成本；旧策略的 timing.accounting 为 standalone。
 

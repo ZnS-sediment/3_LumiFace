@@ -11,7 +11,7 @@ const persons = ref<PersonSummary[]>([]),
   mode = ref('identify'),
   person = ref<number>(),
   enabled = ref(true),
-  method = ref('gamma')
+  method = ref('robust')
 const file = ref<File>(),
   result = ref<any>(null)
 const { busy, run } = useTask()
@@ -99,7 +99,7 @@ function execute() {
           </div>
           <div class="decision-score">
             <strong>{{ number(result.similarity, 4) }}</strong
-            ><span>余弦相似度</span>
+            ><span>{{ result.method === 'robust' ? '综合相似度' : '余弦相似度' }}</span>
           </div>
         </div>
         <div class="result-facts">

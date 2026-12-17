@@ -2,8 +2,9 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from app.core.config import MAX_DATASET_IMAGES, DEFAULT_THRESHOLD
 
-Method = Literal["original", "gamma", "clahe", "retinex", "exposure", "normalize", "adaptive"]
-Scene = Literal["normal", "low_light", "backlight", "infrared", "overexposed", "uneven"]
+Method = Literal["original", "gamma", "clahe", "retinex", "exposure", "normalize", "adaptive", "robust"]
+Scene = Literal["normal", "low_light", "backlight", "infrared", "overexposed", "uneven",
+                "colored_light", "mask", "glasses", "profile", "looking_down", "looking_up"]
 
 
 class Response(BaseModel):
@@ -102,7 +103,7 @@ class ExperimentRequest(BaseModel):
     dataset_id: int
     threshold: float = Field(default=DEFAULT_THRESHOLD, ge=-1, le=1)
     methods: list[Method] = Field(
-        default=["original", "gamma", "clahe", "retinex", "adaptive"], min_length=1, max_length=7
+        default=["robust", "original", "gamma", "clahe", "retinex", "adaptive"], min_length=1, max_length=8
     )
     calibration_id: int | None = None
     auto_parameters: bool = False
@@ -131,5 +132,5 @@ class ImageTestRequest(BaseModel):
     auto_parameters: bool = True
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     items: list[ImageTestItem] = Field(min_length=1, max_length=MAX_DATASET_IMAGES)
-    methods: list[Method] = Field(default=["original"], min_length=1, max_length=7)
+    methods: list[Method] = Field(default=["robust"], min_length=1, max_length=8)
     threshold: float = Field(default=DEFAULT_THRESHOLD, ge=-1, le=1)
