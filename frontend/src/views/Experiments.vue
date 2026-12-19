@@ -7,6 +7,7 @@ import RequiredLabel from '../components/RequiredLabel.vue'
 import { validateRequired } from '../utils/validation'
 import { Refresh } from '@element-plus/icons-vue'
 import BatchImageEvaluation from '../components/BatchImageEvaluation.vue'
+import ImageComparison from '../components/ImageComparison.vue'
 import CompareImages from '../components/CompareImages.vue'
 import { api, get, methodLabel, number, percent, sceneLabel, scenes, useTask } from '../api/client'
 
@@ -105,6 +106,19 @@ const comparisonRows = computed(() => {
     ...scope(value),
   }))
 })
+const comparisonMethods = computed(() => [
+  ...summaryRows.value.map(row => ({
+    ...row, label: methodLabel(row.method), threshold: selected.value.config.thresholds?.[row.method],
+  })),
+  ...comparisonRows.value.map(row => ({ ...row, method: row.key })),
+])
+function showPreview(id: number) {
+  const experiment = selected.value.id
+  run(async () => {
+    const data = await get(`/experiment/${experiment}/preview/${id}`)
+    if (selected.value?.id === experiment) preview.value = data
+  })
+}
 const errorRows = computed(() =>
   Object.entries(selected.value?.error_summary || {}).map(([method, value]) => {
     const stats =
@@ -263,7 +277,15 @@ onBeforeUnmount(() => clearInterval(timer))
                 :value="value"
             /></el-select>
           </div>
-          <el-table :data="summaryRows" class="evaluation-summary">
+          <ImageComparison
+            v-if="selected.image_comparison?.length"
+            :key="selected.id"
+            :images="selected.image_comparison"
+            :methods="comparisonMethods"
+            :scene="summaryScene"
+            @preview="showPreview"
+          />
+          <el-table v-else :data="summaryRows" class="evaluation-summary">
             <el-table-column label="方法" min-width="190"
               ><template #default="{ row }">{{
                 methodLabel(row.method)
@@ -290,7 +312,7 @@ onBeforeUnmount(() => clearInterval(timer))
               ><template #default="{ row }">{{ number(row.mean_ms) }} ms</template></el-table-column
             >
           </el-table>
-          <section v-if="comparisonRows.length" class="control-report" aria-label="公开方法对照">
+          <section v-if="comparisonRows.length && !selected.image_comparison?.length" class="control-report" aria-label="公开方法对照">
             <h3>公开方法对照 · {{ summaryScene === 'all' ? '全部场景' : sceneLabel(summaryScene) }}</h3>
             <p class="muted">同一批图片、身份库和识别模型，均为本次本地实测。差值为所选方法减去对照；正确识别率越高越好，未知误接受率越低越好。</p>
             <el-table :data="comparisonRows">
@@ -300,6 +322,9 @@ onBeforeUnmount(() => clearInterval(timer))
                 </template>
               </el-table-column>
               <el-table-column prop="images" label="图片数" width="90" />
+              <el-table-column label="已知正确 / 错误" min-width="145">
+                <template #default="{ row }">{{ row.correct }} / {{ row.known - row.correct }}</template>
+              </el-table-column>
               <el-table-column label="正确识别率" min-width="125">
                 <template #default="{ row }">{{ percent(row.confirmation_rate) }}</template>
               </el-table-column>
@@ -332,7 +357,7 @@ onBeforeUnmount(() => clearInterval(timer))
           <p v-if="selected.config.localization_protocol === 'image_identity_presence'" class="muted">
             多脸图片逐脸识别，任一已确认身份与真实身份一致即判正确；单脸仍须确认是同一身份。
           </p>
-          <section v-if="errorRows.length" class="error-summary" aria-label="错误类型统计">
+          <section v-if="errorRows.length && !selected.image_comparison?.length" class="error-summary" aria-label="错误类型统计">
             <div class="section-heading"><h3>错误类型统计</h3></div>
             <div class="error-grid">
               <article
@@ -412,11 +437,7 @@ onBeforeUnmount(() => clearInterval(timer))
               ><el-button
                 link
                 type="primary"
-                @click="
-                  run(async () => {
-                    preview = await get(`/experiment/${selected.id}/preview/${row.id}`)
-                  })
-                "
+                @click="showPreview(row.id)"
                 >查看图片</el-button
               ></template
             ></el-table-column

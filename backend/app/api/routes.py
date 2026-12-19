@@ -37,6 +37,7 @@ from app.schemas.contracts import (
     ImageTestRequest,
 )
 from app.services import directory_picker
+from app.services.image_comparison import image_comparison
 from app.services.images import read_upload, data_url, decode
 from app.services.persons import register, get_person, person_view, gallery, delete_people
 from app.services.datasets import import_dataset, dataset_view
@@ -438,7 +439,10 @@ def experiment_detail(experiment_id: int, db: Session = Depends(get_db)) -> dict
     record = db.get(Experiment, experiment_id)
     if record is None:
         raise AppError("实验不存在", 404)
-    return {"data": {**experiment_view(record), "error_summary": error_summary(db, record)}}
+    return {"data": {
+        **experiment_view(record), "error_summary": error_summary(db, record),
+        "image_comparison": image_comparison(db, record),
+    }}
 
 
 @router.patch("/experiment/{experiment_id}", response_model=Response)

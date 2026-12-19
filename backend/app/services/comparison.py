@@ -44,6 +44,12 @@ def controls(image, raw_faces, raw_ms, templates, config, truth):
         matches = predictions(faces, templates, spec["threshold"])
         elapsed = (time.perf_counter() - start) * 1000 + (raw_ms if key == "arcface" else 0)
         row = score_image(truth, matches, elapsed, config["localization_protocol"])
+        if config.get("kind") == "image_batch":
+            # Preserve actual confirmations, not just the closest candidate.
+            row["face_count"] = len(matches)
+            row["confirmed_names"] = list(dict.fromkeys(
+                face["match"]["name"] for face in matches if face["match"]["confirmed"]
+            ))
         # Keep per-subject scores and decisions for calibration without duplicating face crops.
         del row["predictions"]
         rows[key] = row

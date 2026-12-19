@@ -328,25 +328,19 @@ test('多图识别测试：多选、目录标签、逐图结果、连续测试�
     latest.summary.robust.overall.correct / 3,
   )
   await expect(current).toContainText(latest.summary.robust.overall.correct + ' / 3')
-  const errorsSection = current.getByRole('region', { name: '错误类型统计', exact: true })
-  await expect(errorsSection.getByRole('article')).toHaveCount(2)
-  const originalErrors = errorsSection.getByRole('article', {
-    name: '多视图增强（遮挡与复杂光照）',
-    exact: true,
-  })
-  await expect(
-    originalErrors.locator('.error-type').filter({ hasText: '未检测到人脸' }).locator('dd'),
-  ).toHaveText('1 张')
+  const errorsSection = current.getByRole('region', { name: '公开方法对照', exact: true })
+  const matrix = errorsSection.getByRole('table', { name: '方法错误统计' })
+  await expect(matrix.locator('tbody tr')).toHaveCount(4)
+  const originalErrors = matrix.locator('tbody tr').filter({ hasText: '多视图增强' })
+  await expect(originalErrors.getByRole('button', { name: /漏检 1 张/ })).toBeVisible()
   const errorStats = latest.error_summary.robust.overall
-  await expect(originalErrors.locator('.error-method-heading')).toContainText(
-    errorStats.total_errors + ' 张异常 / 3 张',
-  )
+  await expect(originalErrors).toContainText(errorStats.total_errors + ' 张')
   const selectScene = async (name: string) => {
     await current.locator('.scene-filter .el-select__wrapper').click()
     await page.getByRole('option', { name, exact: true }).click()
   }
   await selectScene('低照度')
-  await expect(originalErrors).toContainText('该场景没有测试图片')
+  await expect(errorsSection).toContainText('该场景没有测试图片')
   await selectScene('全部场景')
   await page.screenshot({
     path: root + '/work/batch-ui/error-summary-desktop.png',
@@ -409,10 +403,9 @@ test('多图识别测试：多选、目录标签、逐图结果、连续测试�
   await page.getByRole('tab', { name: '测试结果', exact: true }).click()
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(errorsSection).toBeVisible()
-  const errorCards = await errorsSection.locator('.error-method').all()
-  const firstCard = await errorCards[0].boundingBox()
-  const nextCard = await errorCards[1].boundingBox()
-  expect(nextCard!.y).toBeGreaterThanOrEqual(firstCard!.y + firstCard!.height)
+  await expect(matrix).toBeVisible()
+  await expect(errorsSection.getByRole('table', { name: '逐图错误对照' })).toBeVisible()
+  expect(await matrix.evaluate((el) => el.parentElement!.scrollWidth > el.parentElement!.clientWidth)).toBe(true)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
     true,
   )
