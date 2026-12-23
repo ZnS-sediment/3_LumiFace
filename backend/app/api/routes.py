@@ -297,9 +297,11 @@ def recognize(
     matches = [match(face["embedding"], templates, threshold, multi_view=params.method == "robust") for face in faces]
     if params.method == "robust" and target is None:
         decisions = [{**face, "match": m} for face, m in zip(faces, matches, strict=True)]
-        if backlight.recheck(image, decisions, templates, threshold, reference_loader(db, templates)):
+        if backlight.recheck(
+            image, decisions, templates, threshold, reference_loader(db, templates), enhanced=processed
+        ):
             matches = [decision["match"] for decision in decisions]
-            steps.append(backlight.STEP)
+            steps.append(backlight.COLOR_STEP if "normalized_similarity" in matches[0] else backlight.STEP)
     result = summarize_matches(matches, threshold)
     elapsed = (time.perf_counter() - start) * 1000
     result.update(

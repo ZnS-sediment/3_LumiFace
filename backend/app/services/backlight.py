@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
-from app.algorithms.backlight import POLICY, local_contrast
+from app.algorithms.backlight import PREVIOUS_POLICY, local_contrast
 from app.algorithms.face_detector import engine
 from app.algorithms.face_recognizer import unit
 from app.algorithms.recognition import recover_faces
@@ -17,13 +17,17 @@ from app.models.entities import FaceEncoding, FaceSample
 from app.services.images import decode, digest
 
 
+# The decision changed in v2; the stored contrast embeddings did not.
+REFERENCE_VERSION = PREVIOUS_POLICY
+
+
 def reference_loader(db: Session, gallery: list[dict]):
     """Delay the cost until the first eligible retry; reuse vectors across runs."""
 
     @lru_cache(maxsize=1)
     def load() -> list[dict]:
         fingerprint = hashlib.sha256(
-            f"{POLICY}:{engine.fingerprint}:{engine.detection_size}".encode()
+            f"{REFERENCE_VERSION}:{engine.fingerprint}:{engine.detection_size}".encode()
         ).hexdigest()
         people = {p["id"]: {"id": p["id"], "name": p["name"], "views": []} for p in gallery}
         query = (

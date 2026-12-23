@@ -269,12 +269,13 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
                         steps.append("对齐后按人脸处理光照并融合镜像特征" if policy == RECOGNITION_POLICY and method in LOCAL_POLICIES else "同位置对齐，融合原图与增强特征")
                     predictions = match_faces(faces, templates, record.config["thresholds"][method],
                                               multi_view=method == "robust")
-                    if method == "robust" and retry == backlight.POLICY:
+                    if method == "robust" and retry in (backlight.PREVIOUS_POLICY, backlight.POLICY):
                         if backlight.recheck(
                             image, predictions, templates, record.config["thresholds"][method],
-                            load_references,
+                            load_references, enhanced=processed, policy=retry,
                         ):
-                            steps.append(backlight.STEP)
+                            used_color = "normalized_similarity" in predictions[0]["match"]
+                            steps.append(backlight.COLOR_STEP if used_color else backlight.STEP)
                     method_ms = (time.perf_counter() - start) * 1000
                     # Charge shared inference only to methods that use the raw faces.
                     uses_raw = method in ("original", "robust") or policy != "processed-v1"

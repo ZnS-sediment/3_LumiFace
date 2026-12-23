@@ -113,3 +113,48 @@ def test_photometric_map_bounded_and_does_not_change_original():
         old = im.copy()
         out = backlight.local_contrast(im)
         assert out.shape == im.shape and out.dtype == im.dtype and np.array_equal(old, im)
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["accept", "legacy", "weak", "other", "tie", "multiple", "moved", "first_disagrees"],
+)
+def test_color_retry_requires_same_face_unanimity_and_independent_threshold(model, monkeypatch, case):
+    gallery, refs, face = fixture()
+    # The gray view and initial probe agree but neither reaches the threshold.
+    weak = [0.35, 0, np.sqrt(1 - 0.35**2)]
+    probe = [0, 0.35, weak[2]] if case == "first_disagrees" else weak
+    face["match"] = match(probe, gallery, 0.435, multi_view=True)
+    old = copy.deepcopy(face)
+    color = np.full_like(scene(), 99)
+    color_vector = {"weak": weak, "other": [0, 1, 0], "tie": [1, 1, 0]}.get(case, [1, 0, 0])
+    calls = []
+
+    def detect(image):
+        box = {"bbox": face["bbox"]}
+        if image is color:
+            calls.append("color")
+            if case == "multiple":
+                return [box, box]
+            if case == "moved":
+                return [{"bbox": [65, 65, 95, 95]}]
+        return [box]
+
+    monkeypatch.setattr(model, "detect_faces", detect)
+    monkeypatch.setattr(
+        model, "aligned_embeddings", lambda im, faces: [color_vector if im is color else weak] * len(faces)
+    )
+    policy = backlight.PREVIOUS_POLICY if case == "legacy" else backlight.POLICY
+    accepted = backlight.recheck(
+        scene(), [face], gallery, 0.435, lambda: refs, enhanced=color, policy=policy
+    )
+    assert calls == ([] if case in {"legacy", "first_disagrees"} else ["color"])
+    if case == "accept":
+        assert accepted and face["match"]["person_id"] == 1
+        assert face["match"]["policy"] == backlight.POLICY
+        assert face["match"]["initial_similarity"] == pytest.approx(0.35)
+        assert face["match"]["normalized_similarity"] == pytest.approx(0.35)
+        assert face["match"]["threshold"] == 0.435
+        assert face["match"]["diagnostic"] == backlight.COLOR_STEP
+    else:
+        assert not accepted and face == old

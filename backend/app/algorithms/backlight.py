@@ -5,15 +5,18 @@ from collections.abc import Callable
 import cv2
 import numpy as np
 
+from app.algorithms.enhancement import robust_light
 from app.algorithms.face_detector import engine
 from app.algorithms.face_recognizer import match, unit
 from app.algorithms.light_analysis import analyze
 from app.algorithms.metrics import iou
 
-POLICY = "backlight-consensus-v1"
+PREVIOUS_POLICY = "backlight-consensus-v1"
+POLICY = "backlight-consensus-v2"
 MIN_MARGIN = 0.10
 MIN_ALIGNMENT_AGREEMENT = 0.80
 STEP = "逆光复核：局部亮度标准化，原始与补偿模板双路核验"
+COLOR_STEP = "逆光复核：双路候选与初次匹配一致，彩色补光图重新对齐确认"
 
 
 def local_contrast(image: np.ndarray) -> np.ndarray:
@@ -48,9 +51,12 @@ def recheck(
     gallery: list[dict],
     threshold: float,
     load_references: Callable[[], list[dict]],
+    *,
+    enhanced: np.ndarray | None = None,
+    policy: str = POLICY,
 ) -> bool:
     """Only replace a rejection after two aligned views and two rankings agree."""
-    if len(predictions) != 1 or len(gallery) < 2:
+    if policy not in (PREVIOUS_POLICY, POLICY) or len(predictions) != 1 or len(gallery) < 2:
         return False
     face = predictions[0]
     first = face["match"]
@@ -74,7 +80,19 @@ def recheck(
     if len(detected) != 1 or iou(face["bbox"], detected[0]["bbox"]) < 0.5:
         return False
     a, b = engine.aligned_embeddings(corrected, [face, detected[0]])
-    return consensus(face, a, b, gallery, threshold, load_references)
+
+    def color_vote() -> dict | None:
+        # Use the color image's own landmarks, not those from the gray view.
+        color = enhanced if enhanced is not None else robust_light(image)[0]
+        boxes = engine.detect_faces(color)
+        if len(boxes) != 1 or iou(face["bbox"], boxes[0]["bbox"]) < 0.5:
+            return None
+        vector = engine.aligned_embeddings(color, boxes)[0]
+        return match(vector, gallery, threshold, multi_view=True)
+
+    return consensus(
+        face, a, b, gallery, threshold, load_references, policy=policy, color_vote=color_vote
+    )
 
 
 def consensus(
@@ -84,6 +102,9 @@ def consensus(
     gallery: list[dict],
     threshold: float,
     load_references: Callable[[], list[dict]],
+    *,
+    policy: str = POLICY,
+    color_vote: Callable[[], dict | None] | None = None,
 ) -> bool:
     """Require two stable alignments and an unambiguous winner in both galleries."""
     first = face["match"]
@@ -108,12 +129,24 @@ def consensus(
         best = max(person["views"], key=lambda v: float(probe @ v))
         candidates.append({"id": person["id"], "name": person["name"], "embedding": best})
     second = match(probe, candidates, threshold)
-    if not second["confirmed"] or _leader(second) != leader:
+    if _leader(second) != leader:
         return False
+    diagnostic = "逆光复核确认（双路候选一致）"
+    if not second["confirmed"]:
+        # No best-of-N selection: only a unanimous, unambiguous identity can
+        # request one more alignment. Its score must independently pass.
+        if policy != POLICY or color_vote is None or _leader(first) != leader:
+            return False
+        color = color_vote()
+        if not color or not color["confirmed"] or _leader(color) != leader:
+            return False
+        color["normalized_similarity"] = second["similarity"]
+        second = color
+        diagnostic = COLOR_STEP
     second.update(
         {
-            "diagnostic": "逆光复核确认（双路候选一致）",
-            "policy": POLICY,
+            "diagnostic": diagnostic,
+            "policy": policy,
             "initial_similarity": first["similarity"],
             "original_gallery_vote": vote["similarity"],
         }
