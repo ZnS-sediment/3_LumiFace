@@ -11,6 +11,8 @@ from typing import get_args
 from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from app.algorithms import backlight
+from app.services.backlight import reference_loader
 from app.algorithms.enhancement import enhance, resolve_options
 from app.algorithms.recognition import recognition_faces, RECOGNITION_POLICY, PREVIOUS_RECOGNITION_POLICY, LEGACY_FUSION_POLICY, ENHANCED_WEIGHT, LOCAL_POLICIES, recognition_parameters, ROBUST_STEP
 from app.algorithms.face_detector import engine
@@ -195,6 +197,8 @@ def _create_experiment(db: Session, request: ExperimentRequest) -> tuple[Experim
         "detector_threshold": 0.5,
         "detector_size": [engine.detection_size, engine.detection_size],
     }
+    if config["kind"] == "image_batch" and "robust" in methods:
+        config["recognition_parameters"]["robust"]["backlight_retry"] = backlight.POLICY
     if request.name:
         config["display_name"] = request.name
     record = Experiment(
@@ -226,6 +230,10 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
             grouped = {m: [] for m in record.config["methods"]}
             control_rows = {key: [] for key in record.config.get("comparison", {})}
             names = {p["id"]: p["name"] for p in templates}
+            load_references = reference_loader(db, templates)
+            retry = (
+                record.config.get("recognition_parameters", {}).get("robust", {}).get("backlight_retry")
+            )
             for index, item in enumerate(dataset.manifest["items"]):
                 image = decode(
                     (DATA / "datasets" / dataset.directory / item["stored_file"]).read_bytes()
@@ -261,6 +269,12 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
                         steps.append("对齐后按人脸处理光照并融合镜像特征" if policy == RECOGNITION_POLICY and method in LOCAL_POLICIES else "同位置对齐，融合原图与增强特征")
                     predictions = match_faces(faces, templates, record.config["thresholds"][method],
                                               multi_view=method == "robust")
+                    if method == "robust" and retry == backlight.POLICY:
+                        if backlight.recheck(
+                            image, predictions, templates, record.config["thresholds"][method],
+                            load_references,
+                        ):
+                            steps.append(backlight.STEP)
                     method_ms = (time.perf_counter() - start) * 1000
                     # Charge shared inference only to methods that use the raw faces.
                     uses_raw = method in ("original", "robust") or policy != "processed-v1"

@@ -95,6 +95,7 @@ test('超过一页的错图按原编号并排对比，支持筛选、场景联�
           result_id: 100 + i,
           outcome: i === 51 ? 'no_face' : i === 17 ? 'wrong_identity' : 'correct',
           predicted_name: i === 17 ? '其他人员' : '实际人员',
+          initial_similarity: i === 39 ? 0.31 : undefined,
           similarity: 0.7,
         },
         arcface: {
@@ -120,6 +121,7 @@ test('超过一页的错图按原编号并排对比，支持筛选、场景联�
   await expect(report).toContainText('新增错误 1 张，共同出错 1 张')
   await expect(report).toContainText('错图对照 · 14 张')
   await expect(report).toContainText('其他人员 · 0.7000')
+  await expect(report).toContainText(/逆光复核 · 初次 0\.3100\s*→ 复核 0\.7000/)
   await report.getByRole('button', { name: '原图 ArcFace 拒识 13 张' }).click()
   await expect(report).toContainText('错图对照 · 13 张')
   await expect(report).toContainText('相似度 0.3800 低于阈值 0.4500')

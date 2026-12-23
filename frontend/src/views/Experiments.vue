@@ -429,7 +429,8 @@ onBeforeUnmount(() => clearInterval(timer))
           >
           <el-table-column label="判定" min-width="160"
             ><template #default="{ row }">{{
-              outcomeLabels[row.outcome] || (row.correct ? '正确 ' + row.correct : '未正确确认')
+              (outcomeLabels[row.outcome] || (row.correct ? '正确 ' + row.correct : '未正确确认')) +
+              (row.predictions?.[0]?.match?.initial_similarity != null ? '（逆光复核）' : '')
             }}</template></el-table-column
           >
           <el-table-column label="图片" width="100"

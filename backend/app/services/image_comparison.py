@@ -71,6 +71,7 @@ def image_comparison(db: Session, record: Experiment) -> list[dict]:
             detail["similarity"].as_float(),
             detail["unknown"].as_integer(),
             detail["comparison"],
+            detail["predictions"][0]["match"]["initial_similarity"].as_float(),
         )
         .where(ExperimentResult.experiment_id == record.id)
         .order_by(ExperimentResult.item_index)
@@ -88,6 +89,7 @@ def image_comparison(db: Session, record: Experiment) -> list[dict]:
         score,
         unknown,
         controls,
+        initial_similarity,
     ) in db.execute(query):
         image = images.setdefault(
             index,
@@ -108,6 +110,8 @@ def image_comparison(db: Session, record: Experiment) -> list[dict]:
             "predicted_name": predicted,
             "similarity": score,
         }
+        if initial_similarity is not None:
+            image["methods"][method]["initial_similarity"] = initial_similarity
         # Controls were saved only with the first chosen method.
         for key, row in (controls or {}).items():
             if key in config["comparison"]:

@@ -8,6 +8,8 @@ from starlette.datastructures import UploadFile as StarletteUploadFile
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from app.algorithms import backlight
+from app.services.backlight import reference_loader
 from app.algorithms.enhancement import enhance, resolve_options
 from app.algorithms.face_detector import annotate, detect, engine, public_faces
 from app.algorithms.face_recognizer import match, summarize_matches
@@ -293,6 +295,11 @@ def recognize(
     if not faces:
         raise AppError("未检测到人脸，请更换图片", 422)
     matches = [match(face["embedding"], templates, threshold, multi_view=params.method == "robust") for face in faces]
+    if params.method == "robust" and target is None:
+        decisions = [{**face, "match": m} for face, m in zip(faces, matches, strict=True)]
+        if backlight.recheck(image, decisions, templates, threshold, reference_loader(db, templates)):
+            matches = [decision["match"] for decision in decisions]
+            steps.append(backlight.STEP)
     result = summarize_matches(matches, threshold)
     elapsed = (time.perf_counter() - start) * 1000
     result.update(

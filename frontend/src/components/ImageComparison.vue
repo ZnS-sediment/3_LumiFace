@@ -6,6 +6,7 @@ type Decision = {
   outcome: string
   predicted_name?: string
   similarity?: number
+  initial_similarity?: number
   result_id?: number
 }
 type Sample = {
@@ -240,6 +241,10 @@ function difference(a: number | null, b: number | null) {
                     titles[row.methods[m.method].outcome]
                   }}</b>
                   <small>{{ reason(row.methods[m.method], m.threshold) }}</small>
+                  <small v-if="row.methods[m.method].initial_similarity != null">
+                    逆光复核 · 初次 {{ number(row.methods[m.method].initial_similarity, 4) }}
+                    → 复核 {{ number(row.methods[m.method].similarity, 4) }}
+                  </small>
                 </template>
                 <span v-else>未记录</span>
               </td>
