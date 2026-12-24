@@ -116,6 +116,7 @@ async function select(event: Event) {
         else if (/颜色光|彩光|色光|colou?red[_ -]?light/i.test(path)) scene = 'colored_light'
         else if (/口罩|mask/i.test(path)) scene = 'mask'
         else if (/眼镜|glasses/i.test(path)) scene = 'glasses'
+        else if (/帽子|戴帽|(?:^|[\/_ -])hat(?:[\/_ .-]|$)/i.test(path)) scene = 'hat'
         else if (/侧脸|profile/i.test(path)) scene = 'profile'
         else if (/俯视|低头|looking[_ -]?down/i.test(path)) scene = 'looking_down'
         else if (/仰视|抬头|looking[_ -]?up/i.test(path)) scene = 'looking_up'

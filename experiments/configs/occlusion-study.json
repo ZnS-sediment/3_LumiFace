@@ -1,0 +1,83 @@
+{
+  "description": "LFW paired photos; synthetic overlays only; policy development and validation identities disjoint.",
+  "calibration": {
+    "known": [
+      "George_W_Bush",
+      "Gerhard_Schroeder",
+      "Gerry_Adams",
+      "Gil_de_Ferran",
+      "Gloria_Macapagal_Arroyo",
+      "Gonzalo_Sanchez_de_Lozada",
+      "Gordon_Brown",
+      "Grant_Hackett",
+      "Gray_Davis",
+      "Gregg_Popovich",
+      "Guillermo_Coria",
+      "Gwyneth_Paltrow",
+      "Hal_Gehman",
+      "Halle_Berry",
+      "Hamid_Karzai",
+      "Heidi_Klum",
+      "Heizo_Takenaka",
+      "Holly_Hunter",
+      "Hosni_Mubarak",
+      "Howard_Dean",
+      "Hu_Jintao",
+      "Hugh_Grant",
+      "Hugo_Chavez"
+    ],
+    "unknown": [
+      "Abba_Eban",
+      "Abel_Pacheco",
+      "Adam_Rich",
+      "Aleksander_Kwasniewski",
+      "Alexis_Dennisoff",
+      "Ali_Abdullah_Saleh",
+      "Bijan_Darvish",
+      "Bill_Clancy",
+      "Brian_Campbell",
+      "Buzz_Hargrove"
+    ]
+  },
+  "validation": {
+    "known": [
+      "Ian_Thorpe",
+      "JK_Rowling",
+      "Jack_Straw",
+      "Jacques_Chirac",
+      "Jacques_Rogge",
+      "Jake_Gyllenhaal",
+      "James_Blake",
+      "James_Kelly",
+      "James_Wolfensohn",
+      "Jan_Ullrich",
+      "Jay_Garner",
+      "Jean-David_Levitte",
+      "Jean-Pierre_Raffarin",
+      "Jean_Chretien",
+      "Jeb_Bush",
+      "Jelena_Dokic",
+      "Jennifer_Aniston",
+      "Jennifer_Capriati",
+      "Jennifer_Lopez",
+      "Jeong_Se-hyun",
+      "Jiang_Zemin",
+      "Jim_Furyk"
+    ],
+    "unknown": [
+      "Juan_Valencia_Osorio",
+      "Koji_Uehara",
+      "Kwon_Young-gil",
+      "Leo_Ramirez",
+      "Leszek_Miller",
+      "Lew_Rywin",
+      "Lewis_Booth",
+      "Liane_Janda",
+      "Lim_Dong-won",
+      "Luis_Rosario_Huertas"
+    ]
+  },
+  "reference_photo": 1,
+  "known_query_photo": 3,
+  "unknown_query_photo": 1
+}

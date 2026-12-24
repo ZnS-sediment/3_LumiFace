@@ -7,6 +7,10 @@ type Decision = {
   predicted_name?: string
   similarity?: number
   initial_similarity?: number
+  review_policy?: string
+  review_threshold?: number
+  primary_score?: number
+  auxiliary_score?: number
   result_id?: number
 }
 type Sample = {
@@ -242,8 +246,11 @@ function difference(a: number | null, b: number | null) {
                   }}</b>
                   <small>{{ reason(row.methods[m.method], m.threshold) }}</small>
                   <small v-if="row.methods[m.method].initial_similarity != null">
-                    逆光复核 · 初次 {{ number(row.methods[m.method].initial_similarity, 4) }}
+                    {{ row.methods[m.method].review_policy === 'dual-light-consensus-v1' ? '双模型复核' : row.methods[m.method].review_policy?.includes('face-consensus') || row.methods[m.method].review_policy?.includes('original-feature') ? '遮挡复核' : '逆光复核' }} · 初次 {{ number(row.methods[m.method].initial_similarity, 4) }}
                     → 复核 {{ number(row.methods[m.method].similarity, 4) }}
+                    <template v-if="row.methods[m.method].review_policy === 'dual-light-consensus-v1'">
+                      （归一化分数判定值 {{ number(row.methods[m.method].review_threshold, 4) }}）
+                    </template>
                   </small>
                 </template>
                 <span v-else>未记录</span>

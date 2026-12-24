@@ -1,0 +1,109 @@
+{
+  "algorithm_version": "lumiface-1.7",
+  "parameters": {
+    "policy": "dual-light-consensus-v1",
+    "normalized_threshold": 0.35,
+    "minimum_margin": 0.1,
+    "alignment_agreement": 0.9,
+    "normalization": "backlight-local-contrast-v1",
+    "encoders": [
+      "glintr100",
+      "w600k_r50"
+    ]
+  },
+  "primary_fingerprint": "037eae3c9278032ea2931c556affff730047f9644334fd612407910c7313339b",
+  "auxiliary_fingerprint": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43",
+  "source_sha256": {
+    "backend/app/algorithms/dual_light.py": "e143ae79404f63c9e8f289603da6c1d9de8bab2cb9f4baa2ba7137355dd7756e",
+    "backend/app/services/dual_light.py": "ae2771debe25116f68b8a2e003170a2bede75f218987086bfb092a49faa026c3",
+    "backend/app/algorithms/face_detector.py": "10c73def76832f9cdf1e4792f9505da656695b9165b1e71e1fdd7c1f383be8ce",
+    "scripts/benchmark_dual_light.py": "78acb4a99884284031a45312878063f7e436f8fce406b85aa717d1b392d49330",
+    "scripts/replay_dual_light.py": "1ea67f8bc3a23c1993cac4c59762647c2dddfa7abf915b7d13557193e2a0ed13",
+    "experiments/configs/dual-light-study.json": "41baa24116e76b38eeee09ce479c55713303017b9e7e784aee9241ed2d627eb1"
+  },
+  "full_retest": {
+    "experiment_id": 20,
+    "source_experiment": 19,
+    "dataset_id": 19,
+    "gallery_digest": "f1fb9556d063e332eb1e49b62b972ff0b23d084d14eea08bb24f6a877d8f1e69",
+    "registered_people": 67,
+    "registered_samples": 91,
+    "known_subjects": 2,
+    "before_correct": 51,
+    "after_correct": 57,
+    "known": 60,
+    "after_rejected": 3,
+    "unchanged_controls": {
+      "arcface": 48,
+      "he_arcface": 46
+    },
+    "original_record_unchanged": true,
+    "registered_gallery_unchanged": true
+  },
+  "historical_replay": [
+    {
+      "experiment_id": 19,
+      "known": 60,
+      "unknown": 0,
+      "before_correct": 51,
+      "after_correct": 57,
+      "before_false_accept": 0,
+      "after_false_accept": 0
+    },
+    {
+      "experiment_id": 18,
+      "known": 60,
+      "unknown": 0,
+      "before_correct": 55,
+      "after_correct": 55,
+      "before_false_accept": 0,
+      "after_false_accept": 0
+    },
+    {
+      "experiment_id": 15,
+      "known": 0,
+      "unknown": 30,
+      "before_correct": 0,
+      "after_correct": 0,
+      "before_false_accept": 0,
+      "after_false_accept": 0
+    }
+  ],
+  "independent_check": {
+    "summary": {
+      "normal": {
+        "known": 22,
+        "unknown": 100,
+        "before": {
+          "correct": 22,
+          "false_accepts": 0
+        },
+        "after": {
+          "correct": 22,
+          "false_accepts": 0
+        }
+      },
+      "backlight": {
+        "known": 22,
+        "unknown": 100,
+        "before": {
+          "correct": 22,
+          "false_accepts": 0
+        },
+        "after": {
+          "correct": 22,
+          "false_accepts": 0
+        }
+      }
+    },
+    "exclusions": [],
+    "split_sha256": "41baa24116e76b38eeee09ce479c55713303017b9e7e784aee9241ed2d627eb1"
+  },
+  "limitations": [
+    "Target images were observed during development; 60 images represent two identities and repeated simulated lighting variants, not 60 independent subjects.",
+    "The original 60-image dataset has no unknown identities; its own unknown FAR remains unevaluated.",
+    "Separate historical unknown queries and the independent LFW unknown check observed zero false accepts; limited samples and pretraining overlap prevent a field FAR guarantee.",
+    "Primary 0.435 and normalized-branch 0.35 are distinct decision spaces; parameters were frozen before the LFW check.",
+    "Latency is affected by lazy gallery cache creation; no fair speedup claim is made."
+  ]
+}

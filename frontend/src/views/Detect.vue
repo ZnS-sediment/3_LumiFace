@@ -49,12 +49,12 @@ function execute() {
       <el-button type="primary" class="full-width" :loading="busy" @click="execute"
         >开始检测</el-button
       >
-      <p class="muted">支持单图多人脸。绿色框标记人脸，彩色点标记五点关键点。</p>
+      <p class="muted">SCRFD 深度网络自动检测人脸与五点。五点用于对齐，身份确认使用神经网络提取的高维特征。</p>
     </section>
     <section class="card result-panel" v-loading="busy">
       <div class="section-heading">
         <h2>检测结果</h2>
-        <span class="pill">SCRFD</span>
+        <span class="pill">深度学习检测 · SCRFD</span>
       </div>
       <ResultImage :src="result?.image" label="人脸检测图像" filename="lumiface-detection.png" />
       <div v-if="result" class="result-facts">

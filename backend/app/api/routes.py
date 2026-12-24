@@ -8,11 +8,14 @@ from starlette.datastructures import UploadFile as StarletteUploadFile
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from app.algorithms import backlight
+from app.algorithms import backlight, occlusion, dual_light
 from app.services.backlight import reference_loader
+from app.services.occlusion import reference_loader as occlusion_reference_loader
+from app.services.dual_light import reference_loader as dual_reference_loader
 from app.algorithms.enhancement import enhance, resolve_options
 from app.algorithms.face_detector import annotate, detect, engine, public_faces
 from app.algorithms.face_recognizer import match, summarize_matches
+from app.algorithms.feature_display import build_feature_display
 from app.algorithms.recognition import recognition_faces, RECOGNITION_POLICY, ROBUST_POLICY, ROBUST_STEP
 from app.algorithms.light_analysis import analyze
 from app.core.config import DATA, MAX_ARCHIVE, ROOT, DEFAULT_THRESHOLD, DEFAULT_THRESHOLD_POLICY, MAX_DATASET_IMAGES
@@ -40,6 +43,7 @@ from app.schemas.contracts import (
 )
 from app.services import directory_picker
 from app.services.image_comparison import image_comparison
+from app.services.experiment_features import experiment_features, feature_summary
 from app.services.images import read_upload, data_url, decode
 from app.services.persons import register, get_person, person_view, gallery, delete_people
 from app.services.datasets import import_dataset, dataset_view
@@ -295,6 +299,11 @@ def recognize(
     if not faces:
         raise AppError("未检测到人脸，请更换图片", 422)
     matches = [match(face["embedding"], templates, threshold, multi_view=params.method == "robust") for face in faces]
+    # Keep primary vectors and decisions distinct from later retry representations.
+    feature_display = build_feature_display(
+        faces, matches, templates, weights_fingerprint=engine.fingerprint, providers=engine.providers,
+        multi_view=params.method == "robust"
+    )
     if params.method == "robust" and target is None:
         decisions = [{**face, "match": m} for face, m in zip(faces, matches, strict=True)]
         if backlight.recheck(
@@ -302,6 +311,33 @@ def recognize(
         ):
             matches = [decision["match"] for decision in decisions]
             steps.append(backlight.COLOR_STEP if "normalized_similarity" in matches[0] else backlight.STEP)
+    if params.method == "robust":
+        # Full-gallery runners-up guard 1:1 retries as well as 1:N retries.
+        retry_templates = templates if target is None else gallery(db)
+        decisions = [{**face, "match": m} for face, m in zip(faces, matches, strict=True)]
+        if target is not None:
+            for decision in decisions:
+                if not decision["match"]["confirmed"]:
+                    decision["match"] = match(decision["embedding"], retry_templates, threshold, multi_view=True)
+        if occlusion.recheck(image, decisions, retry_templates, threshold,
+                             occlusion_reference_loader(db, retry_templates)):
+            for index, decision in enumerate(decisions):
+                candidate = decision["match"]
+                if candidate.get("policy") in (occlusion.POLICY, occlusion.ORIGINAL_POLICY) and (target is None or candidate["person_id"] == target):
+                    matches[index] = candidate
+            if any(m.get("policy") in (occlusion.POLICY, occlusion.ORIGINAL_POLICY) for m in matches):
+                steps.append(occlusion.STEP)
+    if params.method == "robust":
+        retry_templates = templates if target is None else gallery(db)
+        decisions = [{**face, "match": m} for face, m in zip(faces, matches, strict=True)]
+        if dual_light.recheck(image, decisions, retry_templates, threshold,
+                              dual_reference_loader(db, retry_templates)):
+            for index, decision in enumerate(decisions):
+                candidate = decision["match"]
+                if candidate.get("policy") == dual_light.POLICY and (target is None or candidate["person_id"] == target):
+                    matches[index] = candidate
+            if any(m.get("policy") == dual_light.POLICY for m in matches):
+                steps.append(dual_light.STEP)
     result = summarize_matches(matches, threshold)
     elapsed = (time.perf_counter() - start) * 1000
     result.update(
@@ -313,6 +349,7 @@ def recognize(
             "target_person_id": target,
             "face_matches": matches,
             "recognition_policy": policy,
+            "occlusion_policy": occlusion.POLICY if params.method == "robust" else None,
         }
     )
     db.add(RecognitionRecord(person_id=result["person_id"], mode=result["mode"], result=result))
@@ -320,6 +357,7 @@ def recognize(
     return {
         "data": {
             **result,
+            "deep_features": feature_display,
             "original": data_url(image),
             "enhanced": data_url(annotate(processed, faces)),
             "faces": [
@@ -328,7 +366,9 @@ def recognize(
             ],
             "steps": steps,
             "analysis": analyze(image),
-            "threshold_policy": DEFAULT_THRESHOLD_POLICY if threshold == DEFAULT_THRESHOLD else "explicit",
+            "threshold_policy": (dual_light.POLICY if any(m.get("policy") == dual_light.POLICY for m in matches)
+                                 else occlusion.POLICY if any(m.get("policy") == occlusion.POLICY for m in matches)
+                                 else DEFAULT_THRESHOLD_POLICY if threshold == DEFAULT_THRESHOLD else "explicit"),
         }
     }
 
@@ -491,11 +531,17 @@ def experiment_results(
                 "method": r.method,
                 "scene": r.scene,
                 "item_index": r.item_index,
-                **r.detail,
+                **{k: v for k, v in r.detail.items() if k != "deep_features"},
+                "feature_extraction": feature_summary(r.detail),
             }
             for r in rows
         ]
     }
+
+
+@router.get("/experiment/{experiment_id}/features/{result_id}", response_model=Response)
+def experiment_feature_detail(experiment_id: int, result_id: int, db: Session = Depends(get_db)) -> dict:
+    return {"data": experiment_features(db, experiment_id, result_id)}
 
 
 @router.get("/experiment/{experiment_id}/preview/{result_id}", response_model=Response)

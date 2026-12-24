@@ -23,6 +23,8 @@ class FaceEngine:
         self.fingerprint: str | None = None
         self.providers: list[str] = []
         self.compatible_fingerprints: set[str] = set()
+        self._auxiliary = None
+        self.auxiliary_fingerprint: str | None = None
 
     def status(self) -> dict:
         return {
@@ -120,6 +122,52 @@ class FaceEngine:
                 self.error = f"真实模型加载失败：{type(exc).__name__}: {exc}"
                 raise AppError(self.error, 503) from exc
 
+    def load_auxiliary(self) -> bool:
+        """Load the optional complementary R50 once; keep its feature space separate."""
+        if RECOGNITION_BACKBONE != "glintr100":
+            return False
+        self.load()
+        with self._lock:
+            if self._auxiliary is not None:
+                return True
+            path = MODEL_ROOT / "models" / MODEL_NAME / "w600k_r50.onnx"
+            if not path.is_file():
+                return False
+            try:
+                import onnxruntime as ort
+                from insightface.model_zoo.arcface_onnx import ArcFaceONNX
+
+                opts = ort.SessionOptions()
+                opts.intra_op_num_threads, opts.inter_op_num_threads = 2, 1
+                opts.log_severity_level = 3
+                session = ort.InferenceSession(str(path), sess_options=opts,
+                                              providers=self.providers or ["CPUExecutionProvider"])
+                auxiliary = ArcFaceONNX(str(path), session=session)
+                fingerprint = hashlib.sha256(path.read_bytes()).hexdigest()
+                self._auxiliary = auxiliary
+                self.auxiliary_fingerprint = fingerprint
+                return True
+            except Exception as exc:
+                raise AppError("补充识别模型加载失败，请检查 w600k_r50 权重", 503) from exc
+
+    def auxiliary_embeddings(self, image: np.ndarray, faces: list[dict]) -> list[list[float]]:
+        if not faces:
+            return []
+        if not self.load_auxiliary():
+            return []
+        from insightface.utils.face_align import norm_crop
+
+        with self._lock:
+            try:
+                result = []
+                for offset in range(0, len(faces), 8):
+                    crops = [norm_crop(image, np.asarray(f["keypoints"], np.float32))
+                             for f in faces[offset:offset + 8]]
+                    result.extend(unit(v).tolist() for v in self._auxiliary.get_feat(crops))
+                return result
+            except Exception as exc:
+                raise AppError("补充模型特征提取失败，请检查运行环境", 503) from exc
+
     def detect_faces(self, image: np.ndarray) -> list[dict]:
         """Locate every face without extracting features that may be discarded."""
         self.load()
@@ -167,6 +215,26 @@ class FaceEngine:
                 return vectors
             except Exception as exc:
                 raise AppError("对齐人脸特征提取失败，请检查模型与运行环境", 503) from exc
+
+    def regional_embeddings(self, image: np.ndarray, faces: list[dict]) -> list[list[float]]:
+        """Extract learned features after symmetric lower-face exclusion."""
+        if not faces:
+            return []
+        from insightface.utils.face_align import norm_crop
+        from app.algorithms.occlusion import upper_face
+
+        self.load()
+        with self._lock:
+            try:
+                result = []
+                for offset in range(0, len(faces), 8):
+                    crops = [upper_face(norm_crop(image, np.asarray(f["keypoints"], np.float32)))
+                             for f in faces[offset:offset + 8]]
+                    result.extend(unit(v).tolist()
+                                  for v in self._app.models["recognition"].get_feat(crops))
+                return result
+            except Exception as exc:
+                raise AppError("上半脸深度特征提取失败，请检查模型与运行环境", 503) from exc
 
     def local_embeddings(self, image: np.ndarray, faces: list[dict], method: str) -> list[list[list[float]]]:
         """Apply image-only illumination correction after alignment, with mirrored views."""

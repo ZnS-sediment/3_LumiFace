@@ -457,6 +457,7 @@ test('同一身份的三类光照输入自动匹配并完成统一评估', async
     .getByLabel('选择测试图片目录', { exact: true })
     .setInputFiles(root + '/work/browser-lighting-query')
   await expect(form.getByRole('status')).toHaveText('已选择 3 张')
+  const methodCount = await form.locator('label.el-checkbox').count()
   for (const label of await form.locator('label.el-checkbox').all()) {
     if (!(await label.getByRole('checkbox').isChecked())) await label.click()
   }
@@ -468,7 +469,8 @@ test('同一身份的三类光照输入自动匹配并完成统一评估', async
   const current = page.locator('.current-experiment')
   await expect(current.getByText('已完成', { exact: true })).toBeVisible()
   const result = (await (await page.request.get('/api/experiment/' + record.id)).json()).data
-  expect(result.total).toBe(12)
+  expect(result.config.methods).toHaveLength(methodCount)
+  expect(result.total).toBe(3 * methodCount)
   for (const stats of Object.values(result.summary) as any[]) {
     expect(stats.overall.known).toBe(3)
     for (const scene of ['backlight', 'uneven', 'low_light'])

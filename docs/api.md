@@ -111,3 +111,24 @@ protocol.capture_independence 为 session_disjoint / condition_disjoint / frame_
 1.3 起模型状态增加 `recognition_backbone=glintr100`。服务会从已知旧模型的注册照片自动缓存当前模型特征；未知指纹、原图缺失或摘要不符返回 409。已有实验的模型指纹和结果不改写。
 
 网页不再提供阈值输入或显示；省略 `threshold` 时后端使用冻结校准值。API 仍允许研究复现显式提供数值，历史实验保存各方法实际数值及 threshold_policy。图片测试接口采用有界 multipart 解析，支持单场景 1200 张图片；上限 1500，合计 100 MB。
+
+
+## 身份确认的深度特征展示
+
+`POST /api/recognition/identify` 与 `/verify` 的本次响应新增 `data.deep_features`。包含策略 `deep-feature-display-v1`、network、backbone、detector、input_size、runtime、providers、weights_fingerprint 与逐脸 faces。
+
+每张脸的 dimensions、vector_norm 和 vector_signature 由本次主分支实际向量计算；query_map 是该向量的量化 PNG，candidate.template_map 是主分支第一候选平均模板的量化 PNG。二者采用同一数值色阶，布局为 rows × columns，维度不硬编码。候选为空时不生成模板。candidate 同时给出 template_cosine、closest_reference_cosine、reference_weight 和 main_branch_score；reference_weight 为零时不把最近参考分数用于主分支评分。
+
+可视化复用已有向量，不增加神经网络推理，不返回原始浮点特征数组，也不把特征图额外写入身份或识别历史。每格代表向量的一维，不是人脸空间位置或注意力。补充复核可能使用不同特征表示，deep_features 明确展示主分支，其分数与最终复核结果分别解释。
+
+
+`dual-light-consensus-v1` 复核确认时，逐脸 match 新增 primary_normalized_similarity、auxiliary_normalized_similarity、initial_similarity、initial_threshold 与 policy；similarity 是双模型分数的较小值，threshold 是该归一化分支的实际判定值。主分支仍使用原默认值；调用者要求高于原默认值的严格阈值时跳过该分支。新实验 config.recognition_parameters.robust.dual_light 冻结策略、参数、available 与补充模型摘要，旧配置没有该字段则不启用。逐图对照的 review_policy/review_threshold 区分复核分支，避免将复核分数按原分支阈值解释。
+
+
+## 实验逐图深度特征
+
+`GET /api/experiment/{experiment_id}/features/{result_id}` 返回该图的 deep_features、对齐预览 faces、filename、method 与来源 origin。`captured` 表示来自实验推理时保存的量化特征证据；`recomputed` 表示旧记录没有证据图，使用原图、保存参数与相同模型补充提取，不回写原结果和统计。
+
+新实验复用计算好的主分支向量生成证据，在识别计时结束后保存，不额外执行识别网络。结果列表不传整幅特征图，改为 feature_extraction（origin、available、network、dimensions、face_count）；PNG 与逐脸信息按需从 features 接口读取。无人脸时 dimensions 为空且 available=false，不声称已提取身份特征。
+
+历史重提取要求实际模型指纹与记录一致；不一致返回 409。图库改变时仅返回查询图的深度特征，不以当前模板冒充历史模板，并标记 gallery_matches=false。保存的量化证据可在图库改名或变动后继续展示原候选模板。跨实验结果编号返回 404，源图摘要异常返回 409。接口不导出原始浮点特征数组。

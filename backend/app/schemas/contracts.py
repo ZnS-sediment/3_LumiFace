@@ -4,7 +4,7 @@ from app.core.config import MAX_DATASET_IMAGES, DEFAULT_THRESHOLD
 
 Method = Literal["original", "gamma", "clahe", "retinex", "exposure", "normalize", "adaptive", "robust"]
 Scene = Literal["normal", "low_light", "backlight", "infrared", "overexposed", "uneven",
-                "colored_light", "mask", "glasses", "profile", "looking_down", "looking_up"]
+                "colored_light", "mask", "glasses", "hat", "profile", "looking_down", "looking_up"]
 
 
 class Response(BaseModel):

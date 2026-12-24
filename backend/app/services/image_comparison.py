@@ -72,6 +72,10 @@ def image_comparison(db: Session, record: Experiment) -> list[dict]:
             detail["unknown"].as_integer(),
             detail["comparison"],
             detail["predictions"][0]["match"]["initial_similarity"].as_float(),
+            detail["predictions"][0]["match"]["policy"].as_string(),
+            detail["predictions"][0]["match"]["threshold"].as_float(),
+            detail["predictions"][0]["match"]["primary_normalized_similarity"].as_float(),
+            detail["predictions"][0]["match"]["auxiliary_normalized_similarity"].as_float(),
         )
         .where(ExperimentResult.experiment_id == record.id)
         .order_by(ExperimentResult.item_index)
@@ -90,6 +94,10 @@ def image_comparison(db: Session, record: Experiment) -> list[dict]:
         unknown,
         controls,
         initial_similarity,
+        review_policy,
+        review_threshold,
+        primary_score,
+        auxiliary_score,
     ) in db.execute(query):
         image = images.setdefault(
             index,
@@ -112,6 +120,12 @@ def image_comparison(db: Session, record: Experiment) -> list[dict]:
         }
         if initial_similarity is not None:
             image["methods"][method]["initial_similarity"] = initial_similarity
+            if review_policy:
+                image["methods"][method]["review_policy"] = review_policy
+                image["methods"][method]["review_threshold"] = review_threshold
+                if primary_score is not None:
+                    image["methods"][method]["primary_score"] = primary_score
+                    image["methods"][method]["auxiliary_score"] = auxiliary_score
         # Controls were saved only with the first chosen method.
         for key, row in (controls or {}).items():
             if key in config["comparison"]:

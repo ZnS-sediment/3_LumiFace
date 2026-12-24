@@ -24,7 +24,7 @@ export const methods = [
   {
     value: 'robust',
     label: '多视图增强（遮挡与复杂光照）',
-    description: '自动校正偏色、强光和阴影。检测与识别时额外尝试侧脸、俯仰视角，减轻口罩或眼镜遮挡的影响。',
+    description: '自动校正偏色、强光和阴影。使用深度网络提取身份特征，未通过的候选可由上半脸特征进一步复核口罩遮挡。',
   },
   {
     value: 'gamma',
@@ -57,6 +57,7 @@ export const scenes: Record<string, string> = {
   colored_light: '颜色光',
   mask: '戴口罩',
   glasses: '戴眼镜',
+  hat: '戴帽子',
   profile: '侧脸',
   looking_down: '俯视',
   looking_up: '仰视',

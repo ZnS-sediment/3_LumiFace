@@ -9,6 +9,7 @@ import { Refresh } from '@element-plus/icons-vue'
 import BatchImageEvaluation from '../components/BatchImageEvaluation.vue'
 import ImageComparison from '../components/ImageComparison.vue'
 import CompareImages from '../components/CompareImages.vue'
+import DeepFeaturePanel from '../components/DeepFeaturePanel.vue'
 import { api, get, methodLabel, number, percent, sceneLabel, scenes, useTask } from '../api/client'
 
 const route = useRoute(),
@@ -21,6 +22,31 @@ const preview = ref<any>(null),
   page = ref(1),
   summaryScene = ref('all')
 const { busy, run } = useTask()
+const featureOpen = ref(false), featureLoading = ref(false)
+const featureView = ref<any>(null), featureError = ref('')
+let featureRequest = 0
+async function showFeatures(row: any) {
+  const experiment = selected.value?.id
+  if (!experiment) return
+  const request = ++featureRequest
+  featureOpen.value = true
+  featureLoading.value = true
+  featureView.value = null
+  featureError.value = ''
+  try {
+    const data = await get(`/experiment/${experiment}/features/${row.id}`)
+    if (request === featureRequest && selected.value?.id === experiment) featureView.value = data
+  } catch (error: any) {
+    if (request === featureRequest) featureError.value = error.response?.data?.message || '深度特征加载失败，请稍后重试'
+  } finally {
+    if (request === featureRequest) featureLoading.value = false
+  }
+}
+function closeFeatures() {
+  featureRequest++
+  featureLoading.value = false
+  featureView.value = null
+}
 const historyOrder = ref<'asc' | 'desc'>('desc')
 const renameTarget = ref<{ id: number; name: string } | null>(null)
 try {
@@ -150,6 +176,8 @@ async function choose(record: any, open = true) {
   const version = ++selectionVersion
   const detail = await get('/experiment/' + record.id)
   if (version !== selectionVersion) return
+  featureOpen.value = false
+  closeFeatures()
   selected.value = detail
   results.value = []
   page.value = 1
@@ -387,6 +415,10 @@ onBeforeUnmount(() => clearInterval(timer))
             </div>
           </section>
         </template>
+        <div class="experiment-feature-entry" role="region" aria-label="深度学习特征说明">
+          <div><span class="pill">神经网络自动提取</span><strong>身份识别使用深度特征，五点用于几何对齐</strong></div>
+          <p>点击每行右侧“查看深度特征”，展示该图的网络模型、特征维度、查询特征图与候选模板。</p>
+        </div>
         <div class="section-heading sample-heading">
           <h3>逐图结果</h3>
         </div>
@@ -433,16 +465,19 @@ onBeforeUnmount(() => clearInterval(timer))
               (row.predictions?.[0]?.match?.initial_similarity != null ? '（逆光复核）' : '')
             }}</template></el-table-column
           >
-          <el-table-column label="图片" width="100"
-            ><template #default="{ row }"
-              ><el-button
-                link
-                type="primary"
-                @click="showPreview(row.id)"
-                >查看图片</el-button
-              ></template
-            ></el-table-column
-          >
+          <el-table-column label="特征 / 图片" width="178" fixed="right">
+            <template #default="{ row }">
+              <div class="sample-feature-actions">
+                <el-button type="primary" plain size="small"
+                  :disabled="!(row.feature_extraction?.available ?? row.predictions?.length)"
+                  @click="showFeatures(row)">查看深度特征</el-button>
+                <small v-if="row.feature_extraction?.origin === 'captured' && row.feature_extraction.dimensions.length">
+                  {{ row.feature_extraction.dimensions.join(' / ') }} 维 · 本次提取已保存
+                </small>
+                <el-button link type="primary" @click="showPreview(row.id)">查看图片</el-button>
+              </div>
+            </template>
+          </el-table-column>
         </el-table>
         <el-pagination
           v-model:current-page="page"
@@ -529,11 +564,36 @@ onBeforeUnmount(() => clearInterval(timer))
       <el-button type="primary" :loading="busy" @click="saveName">保存</el-button>
     </template>
   </el-dialog>
+  <el-dialog v-model="featureOpen" title="逐图深度特征" width="min(1240px, 96vw)"
+    class="experiment-feature-dialog" destroy-on-close @close="closeFeatures">
+    <div v-loading="featureLoading" class="experiment-feature-body">
+      <p v-if="featureLoading" role="status">正在读取该图的特征；历史记录需要按原配置重新提取，请稍候…</p>
+      <el-alert v-if="featureError" :title="featureError" type="error" :closable="false" />
+      <template v-if="featureView">
+        <p class="feature-result-file">第 {{ featureView.item_index + 1 }} 张 · {{ methodLabel(featureView.method) }}<br />{{ featureView.filename }}</p>
+        <el-alert v-if="featureView.origin === 'captured'" title="来自本次实验推理时保存的真实特征" type="success" :closable="false" />
+        <el-alert v-else title="历史记录未保存特征图：以下按该实验参数重新提取，原有实验统计保持原值" type="info" :closable="false" />
+        <p v-if="featureView.gallery_matches === false" class="muted">注册库已变化，本次仅补充查询照片的深度特征，不替换历史候选模板。</p>
+        <DeepFeaturePanel :data="featureView.deep_features" :faces="featureView.faces" :reviewed="featureView.reviewed" />
+      </template>
+    </div>
+  </el-dialog>
   <el-dialog :model-value="!!preview" title="测试图片" width="900px" @close="preview = null"
     ><CompareImages :original="preview?.original" :enhanced="preview?.enhanced"
   /></el-dialog>
 </template>
 <style scoped>
+.experiment-feature-entry { margin: 22px 0 18px; padding: 15px 18px; border: 1px solid #d6e2f3; background: #f3f7fd; border-radius: 5px; }
+.experiment-feature-entry > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.experiment-feature-entry .pill { color: #245baf; background: #fff; }
+.experiment-feature-entry strong { font-size: 14px; font-weight: 600; color: #315071; }
+.experiment-feature-entry p { margin: 9px 0 0; font-size: 12px; color: #526071; }
+.sample-feature-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 4px 0; }
+.sample-feature-actions .el-button { margin-left: 0; }
+.sample-feature-actions small { color: #526071; font-size: 10px; white-space: normal; }
+.experiment-feature-body { min-height: 160px; }
+.feature-result-file { color: #526071; font-size: 12px; overflow-wrap: anywhere; }
+
 .control-report { margin: 24px 0; border-top: 1px solid #dce1e7; padding-top: 8px; }
 .control-report a { color: #145da0; }
 .control-deltas { border-left: 3px solid #4786bd; padding: 4px 14px; margin: 16px 0; font-size: 14px; }

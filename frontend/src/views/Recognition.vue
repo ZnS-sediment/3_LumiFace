@@ -5,6 +5,7 @@ import { ref, onMounted } from 'vue'
 import ImageUpload from '../components/ImageUpload.vue'
 import ResultImage from '../components/ResultImage.vue'
 import MethodSelect from '../components/MethodSelect.vue'
+import DeepFeaturePanel from '../components/DeepFeaturePanel.vue'
 import { get, post, imageForm, useTask, number } from '../api/client'
 import type { PersonSummary } from '../api/persons'
 const persons = ref<PersonSummary[]>([]),
@@ -85,6 +86,14 @@ function execute() {
         <h2>身份确认结果</h2>
         <span class="pill">{{ mode === 'verify' ? '1:1 验证' : '1:N 检索' }}</span>
       </div>
+      <div class="deep-feature-summary">
+        <span v-if="result?.deep_features">
+          {{ result.deep_features.network }} 自动提取
+          <strong>{{ result.deep_features.faces[0]?.dimensions }} 维身份特征</strong>
+        </span>
+        <span v-else>由深度神经网络自动提取身份特征</span>
+        <a v-if="result?.deep_features" href="#deep-feature-panel">查看特征提取过程 ↓</a>
+      </div>
       <ResultImage
         :src="result?.enhanced"
         label="身份确认图像"
@@ -108,7 +117,21 @@ function execute() {
           ><span
             >检测人脸 <b>{{ result.faces.length }}</b></span
           >
+          <span v-if="result.face_matches?.some((m: any) => m.regional_similarity != null)">
+            遮挡复核 <b>全脸与上半脸候选一致</b>
+          </span>
         </div>
+        <p v-for="(m, index) in (result.face_matches || []).filter((m: any) => m.regional_similarity != null)"
+          :key="index" class="method-hint">
+          {{ m.name }}：初次相似度 {{ number(m.initial_similarity, 4) }}；
+          上半脸相似度 {{ number(m.regional_similarity, 4) }}（判定值 {{ number(m.threshold, 4) }}）。
+        </p>
+        <p v-for="(m, index) in (result.face_matches || []).filter((m: any) => m.primary_normalized_similarity != null)"
+          :key="'dual-' + index" class="method-hint">
+          {{ m.name }}：ResNet100 光照归一化分数 {{ number(m.primary_normalized_similarity, 4) }}；
+          ResNet50 分数 {{ number(m.auxiliary_normalized_similarity, 4) }}，双模型候选一致，
+          各自通过归一化分数判定值 {{ number(m.threshold, 4) }}。
+        </p>
         <div class="steps">
           <el-tag v-for="s in result.steps" :key="s">{{ s }}</el-tag>
         </div>
@@ -136,4 +159,11 @@ function execute() {
       ><el-empty v-else description="上传图像，开始身份确认" :image-size="65" />
     </section>
   </div>
+  <DeepFeaturePanel v-if="result?.deep_features" :data="result.deep_features" :faces="result.faces"
+    :reviewed="result.face_matches.some((m: any) => m.initial_similarity != null)" />
 </template>
+
+<style scoped>
+.deep-feature-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 11px 13px; margin-bottom: 14px; border: 1px solid #d6e2f3; border-radius: 4px; background: #f3f7fd; color: #315071; font-size: 12px; line-height: 1.7; }
+.deep-feature-summary a { color: #245baf; white-space: nowrap; font-weight: 600; }
+</style>

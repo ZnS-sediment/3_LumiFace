@@ -11,11 +11,14 @@ from typing import get_args
 from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from app.algorithms import backlight
+from app.algorithms import backlight, occlusion, dual_light
 from app.services.backlight import reference_loader
+from app.services.occlusion import reference_loader as occlusion_reference_loader
+from app.services.dual_light import reference_loader as dual_reference_loader
 from app.algorithms.enhancement import enhance, resolve_options
 from app.algorithms.recognition import recognition_faces, RECOGNITION_POLICY, PREVIOUS_RECOGNITION_POLICY, LEGACY_FUSION_POLICY, ENHANCED_WEIGHT, LOCAL_POLICIES, recognition_parameters, ROBUST_STEP
 from app.algorithms.face_detector import engine
+from app.algorithms.feature_display import build_feature_display
 from app.services.comparison import BASELINES, controls, predictions as match_faces, summarize, differences
 from app.algorithms.metrics import score_image, calibrate
 from app.algorithms.evidence import assess_target
@@ -197,6 +200,20 @@ def _create_experiment(db: Session, request: ExperimentRequest) -> tuple[Experim
         "detector_threshold": 0.5,
         "detector_size": [engine.detection_size, engine.detection_size],
     }
+    if "robust" in methods:
+        config["recognition_parameters"]["robust"]["occlusion_retry"] = occlusion.POLICY
+        auxiliary_ready = engine.load_auxiliary()
+        config["recognition_parameters"]["robust"]["dual_light"] = {
+            **dual_light.parameters(), "available": auxiliary_ready,
+            "auxiliary_fingerprint": engine.auxiliary_fingerprint if auxiliary_ready else None,
+        }
+        config["recognition_parameters"]["robust"]["occlusion_parameters"] = {
+            "original_retry": occlusion.ORIGINAL_POLICY,
+            "full_minimum": occlusion.MIN_FULL_SIMILARITY,
+            "full_margin": occlusion.MIN_FULL_MARGIN,
+            "region_threshold": occlusion.REGION_THRESHOLD,
+            "region_margin": occlusion.MIN_REGION_MARGIN,
+        }
     if config["kind"] == "image_batch" and "robust" in methods:
         config["recognition_parameters"]["robust"]["backlight_retry"] = backlight.POLICY
     if request.name:
@@ -231,6 +248,10 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
             control_rows = {key: [] for key in record.config.get("comparison", {})}
             names = {p["id"]: p["name"] for p in templates}
             load_references = reference_loader(db, templates)
+            load_occlusion = occlusion_reference_loader(db, templates)
+            load_dual = dual_reference_loader(db, templates)
+            dual_config = record.config.get("recognition_parameters", {}).get("robust", {}).get("dual_light", {})
+            occlusion_retry = record.config.get("recognition_parameters", {}).get("robust", {}).get("occlusion_retry")
             retry = (
                 record.config.get("recognition_parameters", {}).get("robust", {}).get("backlight_retry")
             )
@@ -269,6 +290,7 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
                         steps.append("对齐后按人脸处理光照并融合镜像特征" if policy == RECOGNITION_POLICY and method in LOCAL_POLICIES else "同位置对齐，融合原图与增强特征")
                     predictions = match_faces(faces, templates, record.config["thresholds"][method],
                                               multi_view=method == "robust")
+                    primary_matches = [p["match"] for p in predictions]
                     if method == "robust" and retry in (backlight.PREVIOUS_POLICY, backlight.POLICY):
                         if backlight.recheck(
                             image, predictions, templates, record.config["thresholds"][method],
@@ -276,6 +298,15 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
                         ):
                             used_color = "normalized_similarity" in predictions[0]["match"]
                             steps.append(backlight.COLOR_STEP if used_color else backlight.STEP)
+                    if method == "robust" and occlusion_retry == occlusion.POLICY:
+                        if occlusion.recheck(image, predictions, templates,
+                                             record.config["thresholds"][method], load_occlusion):
+                            steps.append(occlusion.STEP)
+                    if method == "robust" and dual_config.get("policy") == dual_light.POLICY and dual_config.get("available"):
+                        if not engine.load_auxiliary() or engine.auxiliary_fingerprint != dual_config["auxiliary_fingerprint"]:
+                            raise AppError("补充模型权重与实验冻结记录不一致", 409)
+                        if dual_light.recheck(image, predictions, templates, record.config["thresholds"][method], load_dual):
+                            steps.append(dual_light.STEP)
                     method_ms = (time.perf_counter() - start) * 1000
                     # Charge shared inference only to methods that use the raw faces.
                     uses_raw = method in ("original", "robust") or policy != "processed-v1"
@@ -287,6 +318,13 @@ def run_experiment(experiment_id: int, templates: list[dict]) -> None:
                         elapsed,
                         protocol=record.config.get("localization_protocol", "iou"),
                     )
+                    # Quantized evidence from the vectors actually used above, captured
+                    # after the measured recognition interval and without another model call.
+                    detail["deep_features"] = build_feature_display(
+                        faces, primary_matches, templates, weights_fingerprint=engine.fingerprint,
+                        providers=engine.providers, multi_view=method == "robust",
+                    )
+                    detail["feature_captured_at"] = datetime.now(timezone.utc).isoformat()
                     # One copy per image keeps existing pagination and progress semantics.
                     if comparison and method == record.config["methods"][0]:
                         detail["comparison"] = comparison

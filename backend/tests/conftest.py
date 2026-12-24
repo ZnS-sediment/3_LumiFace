@@ -62,5 +62,10 @@ def model(monkeypatch):
         face_engine, "local_embeddings",
         lambda image, faces, method: [[infer(image)[0]["embedding"]] * 2 for _ in faces],
     )
+    monkeypatch.setattr(
+        face_engine, "regional_embeddings",
+        lambda image, faces: [infer(image)[0]["embedding"] for _ in faces],
+    )
+    monkeypatch.setattr(face_engine, "load_auxiliary", lambda: False)
     load()
     return face_engine

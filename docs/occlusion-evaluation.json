@@ -1,0 +1,7257 @@
+{
+  "kind": "synthetic_occlusion_paired_photo_study",
+  "created_at_utc": "2026-12-24T13:13:13.526154+00:00",
+  "limitations": [
+    "Synthetic overlays on distinct LFW photos; not real mask, hat or glasses field accuracy.",
+    "Calibration and validation identities are disjoint; pretrained backbone training overlap is not excluded.",
+    "Unknown sample counts are small and scenes reuse identities.",
+    "Ambiguous clean-image overlay anchors are logged as pre-generation exclusions; every generated query is scored.",
+    "previous is the multiview fusion baseline without the separate backlight retry. The validation inputs classified as backlit were all already confirmed, so that retry would have returned without modifying them.",
+    "elapsed_ms includes both old and new paths in the study and must not be presented as an optimized standalone UI latency benchmark."
+  ],
+  "source_sha256": {
+    "backend/app/algorithms/occlusion.py": "e1603afeb35a825f08b2cf0bcb063936021919b239b60e118ed316fcfa9b87d7",
+    "backend/app/services/occlusion.py": "0f506c0572804acc2fb030a7859ffc967a5df7c5b65598aa5f103e1c3198e73c",
+    "backend/app/algorithms/face_detector.py": "a4d21d6126162a65433312353ace14d03baa6c8fddedd161e42479dccd4f1f61",
+    "scripts/benchmark_occlusion.py": "cdce3e9c891c7be95298d91f1a560472fcb35474ddf3b4e2d1f5f58cff18916c",
+    "experiments/configs/occlusion-study.json": "0fd7078c7253554c71e2bb855e2eefa9e9560ff1532c5371a779aab450af3187"
+  },
+  "checks": {
+    "backend": "243 passed",
+    "existing_browser_flows": "9 passed",
+    "new_real_model_occlusion_browser": "1 passed",
+    "frontend_build": "passed"
+  },
+  "calibration": {
+    "protocol": {
+      "split": "calibration",
+      "model": "037eae3c9278032ea2931c556affff730047f9644334fd612407910c7313339b",
+      "algorithm": "lumiface-1.6",
+      "policy": "upper-face-consensus-v1",
+      "full_threshold": 0.435,
+      "region_threshold": 0.5,
+      "known": [
+        "George_W_Bush",
+        "Gerhard_Schroeder",
+        "Gerry_Adams",
+        "Gil_de_Ferran",
+        "Gloria_Macapagal_Arroyo",
+        "Gonzalo_Sanchez_de_Lozada",
+        "Gordon_Brown",
+        "Grant_Hackett",
+        "Gray_Davis",
+        "Gregg_Popovich",
+        "Guillermo_Coria",
+        "Gwyneth_Paltrow",
+        "Hal_Gehman",
+        "Halle_Berry",
+        "Hamid_Karzai",
+        "Heidi_Klum",
+        "Heizo_Takenaka",
+        "Holly_Hunter",
+        "Hosni_Mubarak",
+        "Howard_Dean",
+        "Hu_Jintao",
+        "Hugh_Grant",
+        "Hugo_Chavez"
+      ],
+      "unknown": [
+        "Abba_Eban",
+        "Abel_Pacheco",
+        "Adam_Rich",
+        "Aleksander_Kwasniewski",
+        "Alexis_Dennisoff",
+        "Ali_Abdullah_Saleh",
+        "Bijan_Darvish",
+        "Bill_Clancy",
+        "Brian_Campbell",
+        "Buzz_Hargrove"
+      ],
+      "reference_photo": 1,
+      "known_query_photo": 3,
+      "unknown_query_photo": 1,
+      "scenes": [
+        "normal",
+        "mask",
+        "glasses",
+        "hat"
+      ],
+      "exclusions": [
+        {
+          "name": "Alexis_Dennisoff",
+          "reason": "overlay_anchor_face_count",
+          "count": 3
+        },
+        {
+          "name": "Gloria_Macapagal_Arroyo",
+          "reason": "overlay_anchor_face_count",
+          "count": 2
+        },
+        {
+          "name": "Gwyneth_Paltrow",
+          "reason": "overlay_anchor_face_count",
+          "count": 2
+        }
+      ],
+      "real_occlusion": false,
+      "limitation": "Software overlays on LFW; pretrained model training overlap is not excluded."
+    },
+    "summary": {
+      "normal": {
+        "known": 21,
+        "unknown": 9,
+        "raw_arcface": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "previous": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "improved": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        }
+      },
+      "mask": {
+        "known": 21,
+        "unknown": 9,
+        "raw_arcface": {
+          "correct": 14,
+          "confirmation_rate": 0.6666666666666666,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "previous": {
+          "correct": 19,
+          "confirmation_rate": 0.9047619047619048,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "improved": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        }
+      },
+      "glasses": {
+        "known": 21,
+        "unknown": 9,
+        "raw_arcface": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "previous": {
+          "correct": 19,
+          "confirmation_rate": 0.9047619047619048,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "improved": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        }
+      },
+      "hat": {
+        "known": 21,
+        "unknown": 9,
+        "raw_arcface": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "previous": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "improved": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        }
+      }
+    },
+    "rows": [
+      {
+        "name": "Abba_Eban",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 914.8002420001831,
+        "input_sha256": "4dc6e9b60e1dc2cb66fe202eac77ebdd86a46b5b87f7d1650bd61fac2fbb15f0"
+      },
+      {
+        "name": "Abba_Eban",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 848.919818000013,
+        "input_sha256": "730439e5c489b04a44f69772af10a197a04751ca3f993676082e72c87f9f35d4"
+      },
+      {
+        "name": "Abba_Eban",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 852.0560629999636,
+        "input_sha256": "abc6639fe5abf24c02b348e277d31dcb7f7a9d86bc07e5a86b9896f2ed780cb1"
+      },
+      {
+        "name": "Abba_Eban",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 848.1690809999236,
+        "input_sha256": "4946066d109ed9d45d238dff1d90d29c2f343d00330d05ffe2a9512c0a419a57"
+      },
+      {
+        "name": "Abel_Pacheco",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 830.3870810000262,
+        "input_sha256": "7b491cca1be867b3ae80ee3dc0ef6b47e1b4f250e6c8c17f603a655de04c8b34"
+      },
+      {
+        "name": "Abel_Pacheco",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 846.1813040003108,
+        "input_sha256": "080f5625ff6b20aac88153a17f09f2d57da14066ae55d06ce47e80275e7800d7"
+      },
+      {
+        "name": "Abel_Pacheco",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 845.9238460000051,
+        "input_sha256": "db9f8c869a9276c3e8dba5c95d7419f79e320818ff77175af57adc67bed10831"
+      },
+      {
+        "name": "Abel_Pacheco",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 825.9317000001829,
+        "input_sha256": "417a278d1bf80cefcc89b2705c9a7ee8bb894db39e6b3d8313b2a4c5f870a1ed"
+      },
+      {
+        "name": "Adam_Rich",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 833.643850000044,
+        "input_sha256": "b70e2a391d2bb45899b4a784ac08ba059d8114f7e4ab3a75456d78820a3b6346"
+      },
+      {
+        "name": "Adam_Rich",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 872.7089660001184,
+        "input_sha256": "6a9f997af8300c7be8ce5fa75d9888098aa75364ba36e409ff05d4f5e63456f1"
+      },
+      {
+        "name": "Adam_Rich",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 831.0411649999878,
+        "input_sha256": "e616ea977a371e8141b7ae1b73177eaf2c743c6730d4a5f3118b7aeb8cb1ce6b"
+      },
+      {
+        "name": "Adam_Rich",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 861.1309989996698,
+        "input_sha256": "d031ae4ca17bb1bc3045859c4aec6f5cb70c83b2ccc60cdd1e91deddf385dd9c"
+      },
+      {
+        "name": "Aleksander_Kwasniewski",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 840.4760970001917,
+        "input_sha256": "b0f02cca9e2b20d477be082ed8e0d53587ab3bfabd98d58ddd13f4966ca235ac"
+      },
+      {
+        "name": "Aleksander_Kwasniewski",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 961.8464800000766,
+        "input_sha256": "0e2073d1338717ffd97c30cac5fbfee87526de9f2fc473862b8ea9882606b534"
+      },
+      {
+        "name": "Aleksander_Kwasniewski",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 948.8033190000351,
+        "input_sha256": "3b42e1a10a82a31e14d2740052a0f90331dda6e8864f9499780c51c040361ee5"
+      },
+      {
+        "name": "Aleksander_Kwasniewski",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1154.4842640000752,
+        "input_sha256": "df47a42e1a2bf912d3fa2709082f4d91e891530c34a268d19bf398aa92d4f982"
+      },
+      {
+        "name": "Ali_Abdullah_Saleh",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1002.2063199999138,
+        "input_sha256": "c592303a3ff2fff20dfc6feea19f72e2784e7c4acae0cb6a12994611f74a5c31"
+      },
+      {
+        "name": "Ali_Abdullah_Saleh",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 893.4432190003463,
+        "input_sha256": "d62798f90c599e35b87de88eff222e80d9b3973c83544cab6e18bfc7d452206e"
+      },
+      {
+        "name": "Ali_Abdullah_Saleh",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 838.7110690000554,
+        "input_sha256": "9df739f7816cd49391e205f7438c94578cfe7c53f9d0227acd9abde80a4d3c52"
+      },
+      {
+        "name": "Ali_Abdullah_Saleh",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 926.8687929998123,
+        "input_sha256": "d4d0c2d05aa41508c98db19294847037b1408e6362f20acd57bdcb19d7aa02f8"
+      },
+      {
+        "name": "Bijan_Darvish",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 872.122150999985,
+        "input_sha256": "6b207ffb8209c2c134a0013c8f7a62b07d5c50613def90a43e5cab459908a79e"
+      },
+      {
+        "name": "Bijan_Darvish",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 963.5764680001557,
+        "input_sha256": "ab78fab92d1d81297097f917d519e85e72b8a9f150b5f579710fec407ee1fb1d"
+      },
+      {
+        "name": "Bijan_Darvish",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 992.7574289999939,
+        "input_sha256": "82476a5cd32e30320b4ee09b49f80c999885d0786f671cd9919bf300de49ccd6"
+      },
+      {
+        "name": "Bijan_Darvish",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 974.7438459999103,
+        "input_sha256": "a09732881c87cfb6b14c87bb667a385af1d8c03b88e000222de4f9d59ae0d4d9"
+      },
+      {
+        "name": "Bill_Clancy",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1063.818187000379,
+        "input_sha256": "03e185e8879153b8b13f2985f2e1a050f44db210e63889ecc75841dd1f46daf6"
+      },
+      {
+        "name": "Bill_Clancy",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 2,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1131.9547449998026,
+        "input_sha256": "144a782bba5f1bfeab3274901105b623b071c6802ed9fb9b510cabcfd64aa3a1"
+      },
+      {
+        "name": "Bill_Clancy",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 844.0078869998615,
+        "input_sha256": "07badc4962e70c8dcfb49a0c6b21e20b4d470d1fe32f086838cfbcb19d59ffac"
+      },
+      {
+        "name": "Bill_Clancy",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 865.2367230001801,
+        "input_sha256": "d98730e01149086c4a624db406f5b27fcbcb0337be89808d52ee7eaf36944695"
+      },
+      {
+        "name": "Brian_Campbell",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 837.9414720002387,
+        "input_sha256": "f475ed04a83df515a16c1456c2b980199d57e2786617cf7cdb8509fd296b90c9"
+      },
+      {
+        "name": "Brian_Campbell",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 856.724154999938,
+        "input_sha256": "5f7ee92dfb23a63317ec1a56a26eb40db48e10695c1f0148b3813c70f6922d74"
+      },
+      {
+        "name": "Brian_Campbell",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 901.2433060001968,
+        "input_sha256": "bf6a08406d67b9fc2902e6ff546a7848a292c0ce5878da79a9a9d57ec20cf9f8"
+      },
+      {
+        "name": "Brian_Campbell",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 878.0092870001681,
+        "input_sha256": "7d4449f431a2c46e121bf9a11424db588cd157b3436a17026d96e137fb1f04a0"
+      },
+      {
+        "name": "Buzz_Hargrove",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 849.7319729999617,
+        "input_sha256": "db2d601fec9ccec13de22e3c39610626bf80d30a23a1c6bb04da7b37bf10f081"
+      },
+      {
+        "name": "Buzz_Hargrove",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 845.7678679997116,
+        "input_sha256": "bb55441a18b6ffd8e307ecea4f2991feebd5a8b2c91e343d19e993f9e3d601cf"
+      },
+      {
+        "name": "Buzz_Hargrove",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 853.341544000159,
+        "input_sha256": "54837a33a6d53e947a7dadf5b61cc50155b91caaad2ae56cb935454308238cb6"
+      },
+      {
+        "name": "Buzz_Hargrove",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 873.7083930000153,
+        "input_sha256": "4aa057a23559fd9dc0fd0e371f50f709f2dc991ee72de4c3a122260065a71860"
+      },
+      {
+        "name": "George_W_Bush",
+        "scene": "normal",
+        "truth": 1,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 869.2675639999834,
+        "input_sha256": "7f411287e80dac95787483b94f3215559f524d6620c5ace46f3d5230c3a0ea81"
+      },
+      {
+        "name": "George_W_Bush",
+        "scene": "mask",
+        "truth": 1,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 899.493868999798,
+        "input_sha256": "dd8c8c8410ff51cf4fe4cedbebde3656785c42eda3ca297b45aa8a26aa215ebb"
+      },
+      {
+        "name": "George_W_Bush",
+        "scene": "glasses",
+        "truth": 1,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1006.9063890000507,
+        "input_sha256": "7059a7d57977f152351ea8d77bda1ab47122caf804dc1069c3648fa2919be8a5"
+      },
+      {
+        "name": "George_W_Bush",
+        "scene": "hat",
+        "truth": 1,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 887.5259259998529,
+        "input_sha256": "1c832a2eb678b9a3665f89628baf78e1294b544d77295d11f957d87da0b3417f"
+      },
+      {
+        "name": "Gerhard_Schroeder",
+        "scene": "normal",
+        "truth": 2,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 837.366012000075,
+        "input_sha256": "c2bed90d58ba155206f9f7027dd5e945d489ea647348b945cbfd5c772a357fd6"
+      },
+      {
+        "name": "Gerhard_Schroeder",
+        "scene": "mask",
+        "truth": 2,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 838.4128769998824,
+        "input_sha256": "1273ea1ed6045b0bc8ec693fd187d130452b3724971bcc819c8e3a5bbc8f7ed7"
+      },
+      {
+        "name": "Gerhard_Schroeder",
+        "scene": "glasses",
+        "truth": 2,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 834.0687330000947,
+        "input_sha256": "2cbf075b131a1cc78d4f61810fe8bba953b5ed1b34a5086bdb083cdf9d9cb307"
+      },
+      {
+        "name": "Gerhard_Schroeder",
+        "scene": "hat",
+        "truth": 2,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 831.4717230000497,
+        "input_sha256": "3110d20335cc6ba45f5de9f5ea035b2f3b670946716289f73b59c9dcaf587502"
+      },
+      {
+        "name": "Gerry_Adams",
+        "scene": "normal",
+        "truth": 3,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 834.9521189998086,
+        "input_sha256": "a8260c6b00537d8ed2a59ca972312435995f9fe0e27f9d179bfba50d344eae36"
+      },
+      {
+        "name": "Gerry_Adams",
+        "scene": "mask",
+        "truth": 3,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 835.2497639998546,
+        "input_sha256": "c28fe285017a002c059356b798f8343b1afe207598ee1a78680e7b946fa43216"
+      },
+      {
+        "name": "Gerry_Adams",
+        "scene": "glasses",
+        "truth": 3,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 867.2082309999496,
+        "input_sha256": "0ed798202ac5fc18961a195ecb276efb9726fcfd62872053cf6b3503e4745740"
+      },
+      {
+        "name": "Gerry_Adams",
+        "scene": "hat",
+        "truth": 3,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 873.6103159999402,
+        "input_sha256": "cb30ba437dd0c3577026b5155cb6f49bb85e894fe16fcc4e297770189e9b4438"
+      },
+      {
+        "name": "Gil_de_Ferran",
+        "scene": "normal",
+        "truth": 4,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 886.4988300001642,
+        "input_sha256": "888d6496c495135b2b4993ae6b7bef5b5e3f739a24ab1043e4123266340effe9"
+      },
+      {
+        "name": "Gil_de_Ferran",
+        "scene": "mask",
+        "truth": 4,
+        "face_count": 1,
+        "previous": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "raw_arcface": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [
+          {
+            "person_id": 4,
+            "name": "Gil_de_Ferran",
+            "similarity": 0.5287854075431824,
+            "threshold": 0.5,
+            "confirmed": true,
+            "candidates": [
+              {
+                "person_id": 4,
+                "name": "Gil_de_Ferran",
+                "similarity": 0.5287854075431824
+              },
+              {
+                "person_id": 1,
+                "name": "George_W_Bush",
+                "similarity": 0.24565719068050385
+              },
+              {
+                "person_id": 22,
+                "name": "Hugh_Grant",
+                "similarity": 0.15578541159629822
+              },
+              {
+                "person_id": 5,
+                "name": "Gloria_Macapagal_Arroyo",
+                "similarity": 0.15247902274131775
+              },
+              {
+                "person_id": 19,
+                "name": "Hosni_Mubarak",
+                "similarity": 0.07381735742092133
+              }
+            ],
+            "diagnostic": "遮挡复核确认（全脸与上半脸候选一致）",
+            "policy": "upper-face-consensus-v1",
+            "initial_similarity": 0.3583499789237976,
+            "initial_threshold": 0.435,
+            "regional_similarity": 0.5287854075431824
+          }
+        ],
+        "elapsed_ms": 1069.7818359999474,
+        "input_sha256": "b5f9fd5310325b14201c30e3aef4aad4ea0093b74947a99d17eab0325ce3f6e2"
+      },
+      {
+        "name": "Gil_de_Ferran",
+        "scene": "glasses",
+        "truth": 4,
+        "face_count": 1,
+        "previous": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "retries": [
+          {
+            "person_id": 4,
+            "name": "Gil_de_Ferran",
+            "similarity": 0.4410799443721771,
+            "threshold": 0.435,
+            "confirmed": true,
+            "candidates": [
+              {
+                "person_id": 4,
+                "name": "Gil_de_Ferran",
+                "similarity": 0.4410799443721771
+              },
+              {
+                "person_id": 2,
+                "name": "Gerhard_Schroeder",
+                "similarity": 0.10713305324316025
+              },
+              {
+                "person_id": 1,
+                "name": "George_W_Bush",
+                "similarity": 0.09691941738128662
+              },
+              {
+                "person_id": 21,
+                "name": "Hu_Jintao",
+                "similarity": 0.08669627457857132
+              },
+              {
+                "person_id": 5,
+                "name": "Gloria_Macapagal_Arroyo",
+                "similarity": 0.08042112737894058
+              }
+            ],
+            "diagnostic": "原图深度特征复核确认（候选一致）",
+            "policy": "original-feature-consensus-v1",
+            "initial_similarity": 0.4206344187259674,
+            "initial_threshold": 0.435
+          }
+        ],
+        "elapsed_ms": 948.5939010000948,
+        "input_sha256": "40d9e25c3edd92d281ba97b1111225ed152b958aa57ff62c8db511450aa3844d"
+      },
+      {
+        "name": "Gil_de_Ferran",
+        "scene": "hat",
+        "truth": 4,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 833.6835009999959,
+        "input_sha256": "344208eea1e25e91a4721e2b50b90af27fca3c733ac0708bab5623729231a84f"
+      },
+      {
+        "name": "Gonzalo_Sanchez_de_Lozada",
+        "scene": "normal",
+        "truth": 6,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 847.730694999882,
+        "input_sha256": "306244e8a805bf28b2bc5e0fbd7597573aad2b0cd5e5964a383a688011b148be"
+      },
+      {
+        "name": "Gonzalo_Sanchez_de_Lozada",
+        "scene": "mask",
+        "truth": 6,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 828.7492670001484,
+        "input_sha256": "3394deeb2f20ae115d9ea666b2a891286bb19aecc85d2eef4bfc3d5ae94fddeb"
+      },
+      {
+        "name": "Gonzalo_Sanchez_de_Lozada",
+        "scene": "glasses",
+        "truth": 6,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 854.4427050001104,
+        "input_sha256": "d836c3af3ed19455535b1e7771487bdfff6bf447f521025b6ad2fd7c2b50b464"
+      },
+      {
+        "name": "Gonzalo_Sanchez_de_Lozada",
+        "scene": "hat",
+        "truth": 6,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 872.095502999855,
+        "input_sha256": "5ed0234bfca9b697e09d3d8a634ac8bec549a3b96c903cb8b0f2bd009c311798"
+      },
+      {
+        "name": "Gordon_Brown",
+        "scene": "normal",
+        "truth": 7,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 869.7942750000038,
+        "input_sha256": "0863b0e15d8561d96ff8d671f36e87fdb8c3e2d67cadc765a74922c0c080136d"
+      },
+      {
+        "name": "Gordon_Brown",
+        "scene": "mask",
+        "truth": 7,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "raw_arcface": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 856.7361179998443,
+        "input_sha256": "626b2b2821accba5809cfca891720517669d0316f9c4ff85b1b4e7b91ec2ac38"
+      },
+      {
+        "name": "Gordon_Brown",
+        "scene": "glasses",
+        "truth": 7,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 919.609808000132,
+        "input_sha256": "7040245c5863bdf807c0fcad97ab944127352597977b8523e0dd09a32d146ea9"
+      },
+      {
+        "name": "Gordon_Brown",
+        "scene": "hat",
+        "truth": 7,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1053.8489420000587,
+        "input_sha256": "65716fd3916e72d511ac3845ae94bf6c73ff6e50365b1777e99269e374b1ca02"
+      },
+      {
+        "name": "Grant_Hackett",
+        "scene": "normal",
+        "truth": 8,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 847.1096650000618,
+        "input_sha256": "a3d64f85e3f9332a07d56be04ecdbeb591af6a9809d9f978fe497391b2346c97"
+      },
+      {
+        "name": "Grant_Hackett",
+        "scene": "mask",
+        "truth": 8,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 866.5177140001106,
+        "input_sha256": "7fa72c56f3113c19544dcd8cd4b713511672a473ac6ed5961e06dd877b8d87eb"
+      },
+      {
+        "name": "Grant_Hackett",
+        "scene": "glasses",
+        "truth": 8,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 870.7630060002884,
+        "input_sha256": "3e7010a35aed599095287befc16449c6d81f0fbcaca388e2b5826f3944cd55e9"
+      },
+      {
+        "name": "Grant_Hackett",
+        "scene": "hat",
+        "truth": 8,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 906.9925860003423,
+        "input_sha256": "2ac5642d11749d3869837f3fea89f9ea9d19f2fc710556ce0c0dfb160aec2b98"
+      },
+      {
+        "name": "Gray_Davis",
+        "scene": "normal",
+        "truth": 9,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 856.3188049997734,
+        "input_sha256": "ff394c40994935bbe807e25bbce76b1b13059cd8e96a341d9b6e48af4d3a587b"
+      },
+      {
+        "name": "Gray_Davis",
+        "scene": "mask",
+        "truth": 9,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "raw_arcface": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 903.0448820003585,
+        "input_sha256": "94e3d36db154f2cf76b0fe66833d5166cdc80251b6a0a64aeff6e6f3c9c14e9f"
+      },
+      {
+        "name": "Gray_Davis",
+        "scene": "glasses",
+        "truth": 9,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 879.850327999975,
+        "input_sha256": "6cbe7b06537b8c1a7387fd589f862ae40df78ef02800b7c3563933e66af56e47"
+      },
+      {
+        "name": "Gray_Davis",
+        "scene": "hat",
+        "truth": 9,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 952.5145890002022,
+        "input_sha256": "f804db8b88c915269e87607c9e12918523fdecde27637907a80cde36fbeb2716"
+      },
+      {
+        "name": "Gregg_Popovich",
+        "scene": "normal",
+        "truth": 10,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 954.0431790001094,
+        "input_sha256": "f0b020ee04808e1b749bc06858c3f276c238fb459e8d7ef25618e4d14536c541"
+      },
+      {
+        "name": "Gregg_Popovich",
+        "scene": "mask",
+        "truth": 10,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "raw_arcface": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 842.6202850000664,
+        "input_sha256": "8bbccc1e3d1a2589165b50208dba54784fb60751969d8e17d4d4f998552c623b"
+      },
+      {
+        "name": "Gregg_Popovich",
+        "scene": "glasses",
+        "truth": 10,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 840.668910000204,
+        "input_sha256": "f55fcfda23da4b01008ce2e27fa72a5213d262b463dff9fcaa6d1852e5c703f7"
+      },
+      {
+        "name": "Gregg_Popovich",
+        "scene": "hat",
+        "truth": 10,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 833.249367999997,
+        "input_sha256": "9f881757ba8fe2da5c043913e7e95f57e72b69721713210f1f724ec0080a6680"
+      },
+      {
+        "name": "Guillermo_Coria",
+        "scene": "normal",
+        "truth": 11,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 835.8159250001336,
+        "input_sha256": "f6f75ebd70b2a03a9cd8b7144fc3b2b9734df3bd668751eb65e5c779bb865666"
+      },
+      {
+        "name": "Guillermo_Coria",
+        "scene": "mask",
+        "truth": 11,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 899.3307490000007,
+        "input_sha256": "c337a0665d5ab930a5ec7455a326593b35409651e1417ffea2b36d1686bc2f85"
+      },
+      {
+        "name": "Guillermo_Coria",
+        "scene": "glasses",
+        "truth": 11,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 851.9057040002735,
+        "input_sha256": "ecc907f1e3042b46be8a9a4f52eb3aee186e894c2a9d8d3c425fde051d0c7ff5"
+      },
+      {
+        "name": "Guillermo_Coria",
+        "scene": "hat",
+        "truth": 11,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 869.7524330000306,
+        "input_sha256": "a83a3e402f8577f2e083786359deeeaaa3127deb06d2a4b9095be0b9d63f475d"
+      },
+      {
+        "name": "Hal_Gehman",
+        "scene": "normal",
+        "truth": 13,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 882.2795350001797,
+        "input_sha256": "48418a53196823e3e8a9c2a83414f8692ac6bd879a4fc75983684cc29f84f461"
+      },
+      {
+        "name": "Hal_Gehman",
+        "scene": "mask",
+        "truth": 13,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 864.0651840000828,
+        "input_sha256": "35e27ab59a4f606f5bad5fdaec59761f44cb3efa7bc9bde8492d9f305b7e5604"
+      },
+      {
+        "name": "Hal_Gehman",
+        "scene": "glasses",
+        "truth": 13,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 931.0277310000856,
+        "input_sha256": "47fcb4d4e9099400a2702f42f2bb51bd0624ced0bc8307bda6430041a93fbbc1"
+      },
+      {
+        "name": "Hal_Gehman",
+        "scene": "hat",
+        "truth": 13,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 899.856009999894,
+        "input_sha256": "a99f563ce1057d327741cad31b7d47d35975b327964e9567827f1931b08f2248"
+      },
+      {
+        "name": "Halle_Berry",
+        "scene": "normal",
+        "truth": 14,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 892.8159840002081,
+        "input_sha256": "626ec27927bcd7a00b168888758f6698450c8563d42e0ce6c5eba4ccf68a4860"
+      },
+      {
+        "name": "Halle_Berry",
+        "scene": "mask",
+        "truth": 14,
+        "face_count": 1,
+        "previous": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "raw_arcface": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [
+          {
+            "person_id": 14,
+            "name": "Halle_Berry",
+            "similarity": 0.5408169031143188,
+            "threshold": 0.5,
+            "confirmed": true,
+            "candidates": [
+              {
+                "person_id": 14,
+                "name": "Halle_Berry",
+                "similarity": 0.5408169031143188
+              },
+              {
+                "person_id": 20,
+                "name": "Howard_Dean",
+                "similarity": 0.16973647475242615
+              },
+              {
+                "person_id": 18,
+                "name": "Holly_Hunter",
+                "similarity": 0.1652703881263733
+              },
+              {
+                "person_id": 7,
+                "name": "Gordon_Brown",
+                "similarity": 0.15829242765903473
+              },
+              {
+                "person_id": 16,
+                "name": "Heidi_Klum",
+                "similarity": 0.1488882452249527
+              }
+            ],
+            "diagnostic": "遮挡复核确认（全脸与上半脸候选一致）",
+            "policy": "upper-face-consensus-v1",
+            "initial_similarity": 0.2971668243408203,
+            "initial_threshold": 0.435,
+            "regional_similarity": 0.5408169031143188
+          }
+        ],
+        "elapsed_ms": 1010.7776400000148,
+        "input_sha256": "f0157b03077cb05a64fe10036942a4ddf43c5b29ae8c0942e71066d9874fb508"
+      },
+      {
+        "name": "Halle_Berry",
+        "scene": "glasses",
+        "truth": 14,
+        "face_count": 1,
+        "previous": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "retries": [
+          {
+            "person_id": 14,
+            "name": "Halle_Berry",
+            "similarity": 0.4566493332386017,
+            "threshold": 0.435,
+            "confirmed": true,
+            "candidates": [
+              {
+                "person_id": 14,
+                "name": "Halle_Berry",
+                "similarity": 0.4566493332386017
+              },
+              {
+                "person_id": 18,
+                "name": "Holly_Hunter",
+                "similarity": 0.11751352995634079
+              },
+              {
+                "person_id": 1,
+                "name": "George_W_Bush",
+                "similarity": 0.10595126450061798
+              },
+              {
+                "person_id": 20,
+                "name": "Howard_Dean",
+                "similarity": 0.10193172842264175
+              },
+              {
+                "person_id": 7,
+                "name": "Gordon_Brown",
+                "similarity": 0.09139066934585571
+              }
+            ],
+            "diagnostic": "原图深度特征复核确认（候选一致）",
+            "policy": "original-feature-consensus-v1",
+            "initial_similarity": 0.43105778098106384,
+            "initial_threshold": 0.435
+          }
+        ],
+        "elapsed_ms": 929.6620679997432,
+        "input_sha256": "467cb959ac188637bc23ee101472b8583e667ee5e31ffcbc93a34ac3f0fa68de"
+      },
+      {
+        "name": "Halle_Berry",
+        "scene": "hat",
+        "truth": 14,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 850.0487179999254,
+        "input_sha256": "76ec31d018a2977a9ab83b764960df4d3e3640fac072f0be3fc4216351bd4569"
+      },
+      {
+        "name": "Hamid_Karzai",
+        "scene": "normal",
+        "truth": 15,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 844.1354649999084,
+        "input_sha256": "4e2b23e5afdb11d5fd2037a7f7fe593d450f2a8e42c1dd2eb8ada4b09f408838"
+      },
+      {
+        "name": "Hamid_Karzai",
+        "scene": "mask",
+        "truth": 15,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "raw_arcface": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 821.820009000021,
+        "input_sha256": "f10ca61167b5915aaa6a9ab0f6e10dd6fd8687f0a4f948b9ebecbccbdf3f9518"
+      },
+      {
+        "name": "Hamid_Karzai",
+        "scene": "glasses",
+        "truth": 15,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 839.4121709998217,
+        "input_sha256": "84a28d870417057066d724bcd21fa38f8944ebdf62b6d83f31faf7ecac56c952"
+      },
+      {
+        "name": "Hamid_Karzai",
+        "scene": "hat",
+        "truth": 15,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 845.2561320000314,
+        "input_sha256": "badda80be1b0e6f546481e76cc9785d0702cd93403e163b4cb6f94c8eeb3afb1"
+      },
+      {
+        "name": "Heidi_Klum",
+        "scene": "normal",
+        "truth": 16,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 856.3017869996656,
+        "input_sha256": "b8931e2df99818722d3e6762f62f0dfe18ec666e9292066cc93208dbc8802a83"
+      },
+      {
+        "name": "Heidi_Klum",
+        "scene": "mask",
+        "truth": 16,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 878.8562569998248,
+        "input_sha256": "e009548ab69b2d5c3aea60df0a8018fbad2b750074043eb44464fb1e50372878"
+      },
+      {
+        "name": "Heidi_Klum",
+        "scene": "glasses",
+        "truth": 16,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 987.2956610001893,
+        "input_sha256": "de2d6cb91dfac2d52f03e7094149cf85050ad283ee29872cb6c1fd1834c0deb5"
+      },
+      {
+        "name": "Heidi_Klum",
+        "scene": "hat",
+        "truth": 16,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 852.0692880001661,
+        "input_sha256": "2354ab9656beb0941f40f8547cbb5fd55014825f8f8b4289ca0bc1238de49b31"
+      },
+      {
+        "name": "Heizo_Takenaka",
+        "scene": "normal",
+        "truth": 17,
+        "face_count": 2,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1151.2324669997724,
+        "input_sha256": "47c88557c59dc1d065e97e5962444d98494c867880e02f32a2bad0bd55925958"
+      },
+      {
+        "name": "Heizo_Takenaka",
+        "scene": "mask",
+        "truth": 17,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 853.0968180002674,
+        "input_sha256": "db5b702bc332d827263dd961e52830f607aa74308a891c10ec893c5348c5d21b"
+      },
+      {
+        "name": "Heizo_Takenaka",
+        "scene": "glasses",
+        "truth": 17,
+        "face_count": 3,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1397.9571049999322,
+        "input_sha256": "620d108ed52825bbbf41fdf533217a669572e558e2ddb0e0d14f54569d94c28e"
+      },
+      {
+        "name": "Heizo_Takenaka",
+        "scene": "hat",
+        "truth": 17,
+        "face_count": 2,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1109.9493199999415,
+        "input_sha256": "3301d607a997ceff01c21402222cc6c26f4d3b6b37929a3a2f404773da274a7e"
+      },
+      {
+        "name": "Holly_Hunter",
+        "scene": "normal",
+        "truth": 18,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 846.6943729999912,
+        "input_sha256": "e2c5d614ca1e43d0d8a115cf741ff76a57afd6e6b264dfab3054b22aa5bcc737"
+      },
+      {
+        "name": "Holly_Hunter",
+        "scene": "mask",
+        "truth": 18,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 850.3755769997952,
+        "input_sha256": "0b7e2509e767013e58dc2b5f48416c82f91d455e2317bebfc3cb2e6a51c390a7"
+      },
+      {
+        "name": "Holly_Hunter",
+        "scene": "glasses",
+        "truth": 18,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 863.4614879997571,
+        "input_sha256": "61591a3eae571211a4852d8ef5962291611b151c7d82fb44ffe8e43743b8c329"
+      },
+      {
+        "name": "Holly_Hunter",
+        "scene": "hat",
+        "truth": 18,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 839.5435289999114,
+        "input_sha256": "ee289282357d052e59907ce1aaa9be58d4bf230d666015d85c5853cd2d483676"
+      },
+      {
+        "name": "Hosni_Mubarak",
+        "scene": "normal",
+        "truth": 19,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 888.3829380001771,
+        "input_sha256": "804c696b2ed068f1f81d6f5bc6b5f14a2055bf0906a85b5f3f8586ff766275cc"
+      },
+      {
+        "name": "Hosni_Mubarak",
+        "scene": "mask",
+        "truth": 19,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 873.017966000134,
+        "input_sha256": "2a776df8653d2f9d01545e689177ff34231a2bcb7ecb7d81d9da455b62de736e"
+      },
+      {
+        "name": "Hosni_Mubarak",
+        "scene": "glasses",
+        "truth": 19,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 852.6186270000835,
+        "input_sha256": "8a8aac315b6163b4941903b762456a5fe9264cf14db08d5bd6f1037775b1aef3"
+      },
+      {
+        "name": "Hosni_Mubarak",
+        "scene": "hat",
+        "truth": 19,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 834.2297539998071,
+        "input_sha256": "1ad3b19d7f044a38ed4959fa5242069fbcf78fc1a3ded00075ff183b0a07c92c"
+      },
+      {
+        "name": "Howard_Dean",
+        "scene": "normal",
+        "truth": 20,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 848.4057400000893,
+        "input_sha256": "dc449f48b875616c2a285ddfb5a76bb919b76114e800558acb4ae833886744f4"
+      },
+      {
+        "name": "Howard_Dean",
+        "scene": "mask",
+        "truth": 20,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 862.9492449999816,
+        "input_sha256": "daeacd94cbc989f63a46dc995a3831669475e5c30676055d11e083c881c98fb0"
+      },
+      {
+        "name": "Howard_Dean",
+        "scene": "glasses",
+        "truth": 20,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 834.6424849996765,
+        "input_sha256": "213c6c30f63c3d64a87a3d10dd2b5d470c4dbbc107c258f15452bfa6dbc4b613"
+      },
+      {
+        "name": "Howard_Dean",
+        "scene": "hat",
+        "truth": 20,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 836.9019329998082,
+        "input_sha256": "4b69de3080393364ea9cb390f80cca160e57c51614d138c1eaa5b0eafca85536"
+      },
+      {
+        "name": "Hu_Jintao",
+        "scene": "normal",
+        "truth": 21,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 898.2594310000422,
+        "input_sha256": "1374cc7cedf311c9840ee5827e23767fabe1edc1106b3ae3fc2406eb09dcea1a"
+      },
+      {
+        "name": "Hu_Jintao",
+        "scene": "mask",
+        "truth": 21,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 848.9049350000641,
+        "input_sha256": "44b869e919c343560a4734a9637e5518f383ad9b9490fa58ad5a6d81a3114d7d"
+      },
+      {
+        "name": "Hu_Jintao",
+        "scene": "glasses",
+        "truth": 21,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 836.9004700002733,
+        "input_sha256": "eb2cbdb4f9288d52c95e346f51111f9fca461d696a2d431c7db771f256f5055f"
+      },
+      {
+        "name": "Hu_Jintao",
+        "scene": "hat",
+        "truth": 21,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 867.891193000105,
+        "input_sha256": "c606b902e152454f4167480d309981a84e28794ea93c77e05081e9fd33c426be"
+      },
+      {
+        "name": "Hugh_Grant",
+        "scene": "normal",
+        "truth": 22,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 836.7776780000895,
+        "input_sha256": "3186732aa357c65f37a0f3075967234ce1e5323ec1d1cd9755b40f582b5ff3ae"
+      },
+      {
+        "name": "Hugh_Grant",
+        "scene": "mask",
+        "truth": 22,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 844.3549690000509,
+        "input_sha256": "fcfa7f5580861387e71e9209b930d8844100e754c18d45844d144b5a2d36bdf7"
+      },
+      {
+        "name": "Hugh_Grant",
+        "scene": "glasses",
+        "truth": 22,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 859.6872759999314,
+        "input_sha256": "c4a922f5b740399c7c586a9c0a44492795279f8d985ef6546ebe030a12979220"
+      },
+      {
+        "name": "Hugh_Grant",
+        "scene": "hat",
+        "truth": 22,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 835.2728619997833,
+        "input_sha256": "cbd1594a6c77a5de64f9deeb15139d9ce9718970a4755ec5c3d4ccf6e5dee031"
+      },
+      {
+        "name": "Hugo_Chavez",
+        "scene": "normal",
+        "truth": 23,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            23
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            23
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            23
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 925.6699309999021,
+        "input_sha256": "4e994b62850d53ce9a1528cb4544651c14d31d0a4e0a7ee56dad80ac40a17412"
+      },
+      {
+        "name": "Hugo_Chavez",
+        "scene": "mask",
+        "truth": 23,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            23
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            23
+          ]
+        },
+        "raw_arcface": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 830.114001000311,
+        "input_sha256": "cfe2fd63a7f60aeba969d0793c7526b6b8650de109e719c67407de0c827a1a68"
+      },
+      {
+        "name": "Hugo_Chavez",
+        "scene": "glasses",
+        "truth": 23,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            23
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            23
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            23
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 857.738487000006,
+        "input_sha256": "d53151fc8e870c450bf5c0b6b79b00dca007b26ebe84eafed139f6eb5fcaa108"
+      },
+      {
+        "name": "Hugo_Chavez",
+        "scene": "hat",
+        "truth": 23,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            23
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            23
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            23
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 847.2563099999206,
+        "input_sha256": "f96b3c2dbb055479de29079e8141420753fff4f647bd1e5edb2939dd82015fe2"
+      }
+    ]
+  },
+  "validation": {
+    "protocol": {
+      "split": "validation",
+      "model": "037eae3c9278032ea2931c556affff730047f9644334fd612407910c7313339b",
+      "algorithm": "lumiface-1.6",
+      "split_sha256": "0fd7078c7253554c71e2bb855e2eefa9e9560ff1532c5371a779aab450af3187",
+      "policy": "upper-face-consensus-v1",
+      "full_threshold": 0.435,
+      "region_threshold": 0.5,
+      "known": [
+        "Ian_Thorpe",
+        "JK_Rowling",
+        "Jack_Straw",
+        "Jacques_Chirac",
+        "Jacques_Rogge",
+        "Jake_Gyllenhaal",
+        "James_Blake",
+        "James_Kelly",
+        "James_Wolfensohn",
+        "Jan_Ullrich",
+        "Jay_Garner",
+        "Jean-David_Levitte",
+        "Jean-Pierre_Raffarin",
+        "Jean_Chretien",
+        "Jeb_Bush",
+        "Jelena_Dokic",
+        "Jennifer_Aniston",
+        "Jennifer_Capriati",
+        "Jennifer_Lopez",
+        "Jeong_Se-hyun",
+        "Jiang_Zemin",
+        "Jim_Furyk"
+      ],
+      "unknown": [
+        "Juan_Valencia_Osorio",
+        "Koji_Uehara",
+        "Kwon_Young-gil",
+        "Leo_Ramirez",
+        "Leszek_Miller",
+        "Lew_Rywin",
+        "Lewis_Booth",
+        "Liane_Janda",
+        "Lim_Dong-won",
+        "Luis_Rosario_Huertas"
+      ],
+      "reference_photo": 1,
+      "known_query_photo": 3,
+      "unknown_query_photo": 1,
+      "scenes": [
+        "normal",
+        "mask",
+        "glasses",
+        "hat"
+      ],
+      "exclusions": [
+        {
+          "name": "Jean-David_Levitte",
+          "reason": "overlay_anchor_face_count",
+          "count": 2
+        },
+        {
+          "name": "Leszek_Miller",
+          "reason": "overlay_anchor_face_count",
+          "count": 3
+        },
+        {
+          "name": "Lew_Rywin",
+          "reason": "overlay_anchor_face_count",
+          "count": 2
+        },
+        {
+          "name": "Liane_Janda",
+          "reason": "overlay_anchor_face_count",
+          "count": 2
+        }
+      ],
+      "real_occlusion": false,
+      "limitation": "Software overlays on LFW; pretrained model training overlap is not excluded."
+    },
+    "summary": {
+      "normal": {
+        "known": 21,
+        "unknown": 7,
+        "raw_arcface": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "previous": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "improved": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        }
+      },
+      "mask": {
+        "known": 21,
+        "unknown": 7,
+        "raw_arcface": {
+          "correct": 17,
+          "confirmation_rate": 0.8095238095238095,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "previous": {
+          "correct": 16,
+          "confirmation_rate": 0.7619047619047619,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "improved": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        }
+      },
+      "glasses": {
+        "known": 21,
+        "unknown": 7,
+        "raw_arcface": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "previous": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "improved": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        }
+      },
+      "hat": {
+        "known": 21,
+        "unknown": 7,
+        "raw_arcface": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "previous": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        },
+        "improved": {
+          "correct": 21,
+          "confirmation_rate": 1.0,
+          "false_accepts": 0,
+          "unknown_far": 0.0
+        }
+      }
+    },
+    "rows": [
+      {
+        "name": "Ian_Thorpe",
+        "scene": "normal",
+        "truth": 1,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 972.6352180000504,
+        "input_sha256": "c23abed96cd60eee51134aab034f53f4b0e03fac1f7b541dc228967ce4985776"
+      },
+      {
+        "name": "Ian_Thorpe",
+        "scene": "mask",
+        "truth": 1,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 889.0984039999239,
+        "input_sha256": "acc78e10ef532343aef5d63bc1fa551d29d6b59a2b6808cc4826ecdb2e10a6e6"
+      },
+      {
+        "name": "Ian_Thorpe",
+        "scene": "glasses",
+        "truth": 1,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 897.4476499997763,
+        "input_sha256": "150eea36634b941906b32bf4457d38d92b224e592ddc72d88c359f5231cb7074"
+      },
+      {
+        "name": "Ian_Thorpe",
+        "scene": "hat",
+        "truth": 1,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            1
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 855.1849340001354,
+        "input_sha256": "211c9714bbefe1ec46e753015db6460d776706f292e6ec0f9a75d2ec3b123c3e"
+      },
+      {
+        "name": "JK_Rowling",
+        "scene": "normal",
+        "truth": 2,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 873.654317999808,
+        "input_sha256": "5138bc4a3adb6a2eac3c6f5a9f0da6e12b116be9560144f414c1d2a191c14e79"
+      },
+      {
+        "name": "JK_Rowling",
+        "scene": "mask",
+        "truth": 2,
+        "face_count": 1,
+        "previous": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "raw_arcface": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [
+          {
+            "person_id": 2,
+            "name": "JK_Rowling",
+            "similarity": 0.5864231586456299,
+            "threshold": 0.5,
+            "confirmed": true,
+            "candidates": [
+              {
+                "person_id": 2,
+                "name": "JK_Rowling",
+                "similarity": 0.5864231586456299
+              },
+              {
+                "person_id": 14,
+                "name": "Jean_Chretien",
+                "similarity": 0.20161208510398865
+              },
+              {
+                "person_id": 13,
+                "name": "Jean-Pierre_Raffarin",
+                "similarity": 0.1413036286830902
+              },
+              {
+                "person_id": 19,
+                "name": "Jennifer_Lopez",
+                "similarity": 0.09026016294956207
+              },
+              {
+                "person_id": 20,
+                "name": "Jeong_Se-hyun",
+                "similarity": 0.07019344717264175
+              }
+            ],
+            "diagnostic": "遮挡复核确认（全脸与上半脸候选一致）",
+            "policy": "upper-face-consensus-v1",
+            "initial_similarity": 0.40871137380599976,
+            "initial_threshold": 0.435,
+            "regional_similarity": 0.5864231586456299
+          }
+        ],
+        "elapsed_ms": 1064.9189010000555,
+        "input_sha256": "7e39cc6104f9c448e144423aad2182a8272db9c96b9dad7b25b72cf6db0fb3ef"
+      },
+      {
+        "name": "JK_Rowling",
+        "scene": "glasses",
+        "truth": 2,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 849.9798230000124,
+        "input_sha256": "0850a1126b1e177a0278deac7a58cfb8916fba423890dc30f38cf98dee029ac9"
+      },
+      {
+        "name": "JK_Rowling",
+        "scene": "hat",
+        "truth": 2,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            2
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 851.2495750001108,
+        "input_sha256": "efb93edd4c8c9d17793caec157e92b84531e650e4307b11f9fe07238efa76512"
+      },
+      {
+        "name": "Jack_Straw",
+        "scene": "normal",
+        "truth": 3,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 828.0268389999037,
+        "input_sha256": "b59c5d01243034ceb8f6bd2d6b2e1a601dd99a9fa67edca285508315451e3248"
+      },
+      {
+        "name": "Jack_Straw",
+        "scene": "mask",
+        "truth": 3,
+        "face_count": 1,
+        "previous": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "raw_arcface": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [
+          {
+            "person_id": 3,
+            "name": "Jack_Straw",
+            "similarity": 0.503415584564209,
+            "threshold": 0.5,
+            "confirmed": true,
+            "candidates": [
+              {
+                "person_id": 3,
+                "name": "Jack_Straw",
+                "similarity": 0.503415584564209
+              },
+              {
+                "person_id": 13,
+                "name": "Jean-Pierre_Raffarin",
+                "similarity": 0.28864529728889465
+              },
+              {
+                "person_id": 12,
+                "name": "Jean-David_Levitte",
+                "similarity": 0.20894348621368408
+              },
+              {
+                "person_id": 8,
+                "name": "James_Kelly",
+                "similarity": 0.10039722919464111
+              },
+              {
+                "person_id": 11,
+                "name": "Jay_Garner",
+                "similarity": 0.09486862272024155
+              }
+            ],
+            "diagnostic": "遮挡复核确认（全脸与上半脸候选一致）",
+            "policy": "upper-face-consensus-v1",
+            "initial_similarity": 0.3911643624305725,
+            "initial_threshold": 0.435,
+            "regional_similarity": 0.503415584564209
+          }
+        ],
+        "elapsed_ms": 1007.3190339999201,
+        "input_sha256": "d25bfdcbd5d0d6283f6c0164bb6eeb7e9e8c1723859c870354e372d047e694a5"
+      },
+      {
+        "name": "Jack_Straw",
+        "scene": "glasses",
+        "truth": 3,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 869.7272919998795,
+        "input_sha256": "26178b667a80e979e481cd083fa866dc4a92c45d8020d6dd50bd53a50f6a1672"
+      },
+      {
+        "name": "Jack_Straw",
+        "scene": "hat",
+        "truth": 3,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            3
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 854.8499420003282,
+        "input_sha256": "4312188277c65bf537e8cb5d7df8355c3f44bf3eaa6760458b9c892bce63792f"
+      },
+      {
+        "name": "Jacques_Chirac",
+        "scene": "normal",
+        "truth": 4,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 863.5703109998758,
+        "input_sha256": "f02ad3d29fd68f5ec4156e78819c2a8827bc42eb6852ab780cb7f4b4b6ef1016"
+      },
+      {
+        "name": "Jacques_Chirac",
+        "scene": "mask",
+        "truth": 4,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 850.3016369995748,
+        "input_sha256": "10ce7f44225f6f3df4f447faa430576c9a8550d316ca95c0c5a3dd0e3f81c960"
+      },
+      {
+        "name": "Jacques_Chirac",
+        "scene": "glasses",
+        "truth": 4,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 856.7363430001933,
+        "input_sha256": "b196dbdfc9c68c07668d3869288a2ad11aa42d2e689acdfda75dae25cd072312"
+      },
+      {
+        "name": "Jacques_Chirac",
+        "scene": "hat",
+        "truth": 4,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            4
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 897.9780760000722,
+        "input_sha256": "00a6c318f2482e1b89634244721e7ae84ec47578e6dcfb46fca45a929d80b297"
+      },
+      {
+        "name": "Jacques_Rogge",
+        "scene": "normal",
+        "truth": 5,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 869.733344999986,
+        "input_sha256": "5c45951c0c50637a40ec9f329e7d832432e5c2f7b27c3106a01be044d4ab54d6"
+      },
+      {
+        "name": "Jacques_Rogge",
+        "scene": "mask",
+        "truth": 5,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 842.0969039998454,
+        "input_sha256": "b1693eebce72f0d763b872b5f5012fd6c75d2b8639244f8fc25f1d12e0a52b24"
+      },
+      {
+        "name": "Jacques_Rogge",
+        "scene": "glasses",
+        "truth": 5,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 862.6327029996901,
+        "input_sha256": "8f00fa465569eeb512d2278498cba2383dd2e1a2a6d3fa11e172cb314f652342"
+      },
+      {
+        "name": "Jacques_Rogge",
+        "scene": "hat",
+        "truth": 5,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            5
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 850.2713630000471,
+        "input_sha256": "abe23b7ab7b7bf8c36ee98a6b1436b37d1fe6b20d65df3d3089b12484336a572"
+      },
+      {
+        "name": "Jake_Gyllenhaal",
+        "scene": "normal",
+        "truth": 6,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 866.7999409999538,
+        "input_sha256": "44c3a1d063f640b582274bda28d30284ca55ae58fb48be03ac856c3e3c585c80"
+      },
+      {
+        "name": "Jake_Gyllenhaal",
+        "scene": "mask",
+        "truth": 6,
+        "face_count": 1,
+        "previous": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "retries": [
+          {
+            "person_id": 6,
+            "name": "Jake_Gyllenhaal",
+            "similarity": 0.46336185932159424,
+            "threshold": 0.435,
+            "confirmed": true,
+            "candidates": [
+              {
+                "person_id": 6,
+                "name": "Jake_Gyllenhaal",
+                "similarity": 0.46336185932159424
+              },
+              {
+                "person_id": 22,
+                "name": "Jim_Furyk",
+                "similarity": 0.10161176323890686
+              },
+              {
+                "person_id": 1,
+                "name": "Ian_Thorpe",
+                "similarity": 0.09786401689052582
+              },
+              {
+                "person_id": 17,
+                "name": "Jennifer_Aniston",
+                "similarity": 0.050045836716890335
+              },
+              {
+                "person_id": 14,
+                "name": "Jean_Chretien",
+                "similarity": 0.04652126133441925
+              }
+            ],
+            "diagnostic": "原图深度特征复核确认（候选一致）",
+            "policy": "original-feature-consensus-v1",
+            "initial_similarity": 0.4318181872367859,
+            "initial_threshold": 0.435
+          }
+        ],
+        "elapsed_ms": 1000.1296280001952,
+        "input_sha256": "fd2ff8836827524f37c4bca72d67cf7b26c9e06365668c4fba392887b457b549"
+      },
+      {
+        "name": "Jake_Gyllenhaal",
+        "scene": "glasses",
+        "truth": 6,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 894.0833060000841,
+        "input_sha256": "6171c836eb8f28de24354fe5eea8715019ae570e6f28ef9c80b474b19293dcfe"
+      },
+      {
+        "name": "Jake_Gyllenhaal",
+        "scene": "hat",
+        "truth": 6,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            6
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 872.551858999941,
+        "input_sha256": "cab906f414765845c32d3801c95b3ec88399215b0358e2287304e9aa6ca89976"
+      },
+      {
+        "name": "James_Blake",
+        "scene": "normal",
+        "truth": 7,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 847.9933959997652,
+        "input_sha256": "2654ae9d95721040094081d20b597221846c6891138ce89683b9c4659865c547"
+      },
+      {
+        "name": "James_Blake",
+        "scene": "mask",
+        "truth": 7,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 865.4492699997718,
+        "input_sha256": "8c4cf0fff438286bf0bdde25e8759277a2794cb4ec62d15c593efb20d36473ad"
+      },
+      {
+        "name": "James_Blake",
+        "scene": "glasses",
+        "truth": 7,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1061.7339599998559,
+        "input_sha256": "38b4e3ce4ce0672cef91716349d3e5ecfe48181d715d0bb857d8b135f0f212fa"
+      },
+      {
+        "name": "James_Blake",
+        "scene": "hat",
+        "truth": 7,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            7
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 989.9277099998471,
+        "input_sha256": "c32fbe04d1f35bd946daae5fc608de9031d029d983c6f66f8d29521d294e96f6"
+      },
+      {
+        "name": "James_Kelly",
+        "scene": "normal",
+        "truth": 8,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 933.1418490000942,
+        "input_sha256": "73dbfa13f0f6b50aac130a8eb8453288d3a5871cc3bdfd8d2a9dc350bf6e1a56"
+      },
+      {
+        "name": "James_Kelly",
+        "scene": "mask",
+        "truth": 8,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 932.0358280001528,
+        "input_sha256": "75039cd2f06843adc39d6bcbf6269b4926558106a4ac46f41b15a4b05f952448"
+      },
+      {
+        "name": "James_Kelly",
+        "scene": "glasses",
+        "truth": 8,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1165.5710869999893,
+        "input_sha256": "d1b92f6d42a7ae6af73eada573ecaf66934b1d697b3bad6af785db7883e6a8f6"
+      },
+      {
+        "name": "James_Kelly",
+        "scene": "hat",
+        "truth": 8,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            8
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 930.1788540001326,
+        "input_sha256": "49c4d1994486b62c02802b152536f4cb72a9b0a4cce8ac9795f30f0cbb9586a5"
+      },
+      {
+        "name": "James_Wolfensohn",
+        "scene": "normal",
+        "truth": 9,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 912.2836849996929,
+        "input_sha256": "efd68104fae865d1941ad369a1c05acc08a5e1b80c5082e29bb99b8c84f56a4e"
+      },
+      {
+        "name": "James_Wolfensohn",
+        "scene": "mask",
+        "truth": 9,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1209.9841290000768,
+        "input_sha256": "23bf6c4676749a0a95d2269965a51d6daa1088d5d1a50311df2d336936da798b"
+      },
+      {
+        "name": "James_Wolfensohn",
+        "scene": "glasses",
+        "truth": 9,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 967.9919970003539,
+        "input_sha256": "8a4dd819fe5d86926cc7775a72121a548e8cd8d747a377266bff86ec7e59c7d1"
+      },
+      {
+        "name": "James_Wolfensohn",
+        "scene": "hat",
+        "truth": 9,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            9
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1060.6855089999954,
+        "input_sha256": "3ebc0e2334a2ef4279c5b8f04f3ba55674f501f6037d26eaa67243b7e7dff881"
+      },
+      {
+        "name": "Jan_Ullrich",
+        "scene": "normal",
+        "truth": 10,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 927.6286139997865,
+        "input_sha256": "1edd436178d0b10f2e19651eacd45059fd68d1a976bb568789cf30df0b621176"
+      },
+      {
+        "name": "Jan_Ullrich",
+        "scene": "mask",
+        "truth": 10,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1152.8868750001493,
+        "input_sha256": "3274f40dbc8282d40bb719875a6afbbf3a27b2faf15b0474566f57b3e820bcb1"
+      },
+      {
+        "name": "Jan_Ullrich",
+        "scene": "glasses",
+        "truth": 10,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1031.265144000372,
+        "input_sha256": "35d18454c034fed21caeda2067b10232612cecaa99b370394b1d28294c08165d"
+      },
+      {
+        "name": "Jan_Ullrich",
+        "scene": "hat",
+        "truth": 10,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            10
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1133.1430889999865,
+        "input_sha256": "1fdd772ee6ad36937d1837bdf55b5849b54b7de3a5f9b6e174690bde11ceba10"
+      },
+      {
+        "name": "Jay_Garner",
+        "scene": "normal",
+        "truth": 11,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 872.0683569999892,
+        "input_sha256": "a08ce5fc15c45e51c64744370f3bf1afc93d7f7c51e18147dd87ba4c98f41f6f"
+      },
+      {
+        "name": "Jay_Garner",
+        "scene": "mask",
+        "truth": 11,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 877.4155270002666,
+        "input_sha256": "859c28a9f679a418ca569e54f971e5857010f5e804c99abbfcfacbca9d1c9524"
+      },
+      {
+        "name": "Jay_Garner",
+        "scene": "glasses",
+        "truth": 11,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1003.086575999987,
+        "input_sha256": "39b7395fcc162881d4b778fe0f46459cfd07e41ebe79c6a73716c65309b68e2b"
+      },
+      {
+        "name": "Jay_Garner",
+        "scene": "hat",
+        "truth": 11,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            11
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 955.1372350001657,
+        "input_sha256": "f842d5768bcf685c3c32266b51030328201a013fb615bdf96ef507d078ae30c3"
+      },
+      {
+        "name": "Jean-Pierre_Raffarin",
+        "scene": "normal",
+        "truth": 13,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1229.481303999819,
+        "input_sha256": "baf9b1a9811d943166cca687767fa5fa24978d24118234bd1c7c2b71b28a927e"
+      },
+      {
+        "name": "Jean-Pierre_Raffarin",
+        "scene": "mask",
+        "truth": 13,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1223.2457549998799,
+        "input_sha256": "49255c6785f94d7c8ecb31929ec5f44e94bd6fadab312fda2c73538a444c8ff1"
+      },
+      {
+        "name": "Jean-Pierre_Raffarin",
+        "scene": "glasses",
+        "truth": 13,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1135.100828999839,
+        "input_sha256": "64aaae6676bd38a4055f09b2ddf4c7b4caeacd0674e1909b6f0bc9476e09f8ae"
+      },
+      {
+        "name": "Jean-Pierre_Raffarin",
+        "scene": "hat",
+        "truth": 13,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            13
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1002.7490479997141,
+        "input_sha256": "607f15a203a693b2a023c3f22b84152cb7b21fbf01890e878e50d0d718e880af"
+      },
+      {
+        "name": "Jean_Chretien",
+        "scene": "normal",
+        "truth": 14,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 923.7834340001427,
+        "input_sha256": "b8d052eb716ded62c14589281943fbfa773dd18d48f700b68c737222ac6be991"
+      },
+      {
+        "name": "Jean_Chretien",
+        "scene": "mask",
+        "truth": 14,
+        "face_count": 1,
+        "previous": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "raw_arcface": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [
+          {
+            "person_id": 14,
+            "name": "Jean_Chretien",
+            "similarity": 0.5656650066375732,
+            "threshold": 0.5,
+            "confirmed": true,
+            "candidates": [
+              {
+                "person_id": 14,
+                "name": "Jean_Chretien",
+                "similarity": 0.5656650066375732
+              },
+              {
+                "person_id": 2,
+                "name": "JK_Rowling",
+                "similarity": 0.16341349482536316
+              },
+              {
+                "person_id": 3,
+                "name": "Jack_Straw",
+                "similarity": 0.14077228307724
+              },
+              {
+                "person_id": 8,
+                "name": "James_Kelly",
+                "similarity": 0.13912492990493774
+              },
+              {
+                "person_id": 17,
+                "name": "Jennifer_Aniston",
+                "similarity": 0.11550839990377426
+              }
+            ],
+            "diagnostic": "遮挡复核确认（全脸与上半脸候选一致）",
+            "policy": "upper-face-consensus-v1",
+            "initial_similarity": 0.4100196957588196,
+            "initial_threshold": 0.435,
+            "regional_similarity": 0.5656650066375732
+          }
+        ],
+        "elapsed_ms": 1241.1150749999251,
+        "input_sha256": "353471af5e866b7144608297992c7b150d9d839d4dc704e158c844e8b7ba50f6"
+      },
+      {
+        "name": "Jean_Chretien",
+        "scene": "glasses",
+        "truth": 14,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1132.6040210001338,
+        "input_sha256": "1e60c363f8d1f821debcf746b567022327b2ebb94bd0b6254e3180414c67095d"
+      },
+      {
+        "name": "Jean_Chretien",
+        "scene": "hat",
+        "truth": 14,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            14
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 871.8700219997118,
+        "input_sha256": "cf7756d819d117b6cd194d03f503117c74fdc811ad5d01259e33844a690c618c"
+      },
+      {
+        "name": "Jeb_Bush",
+        "scene": "normal",
+        "truth": 15,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 859.3870290001178,
+        "input_sha256": "77b9a275649dc32335d54c3a3e9b703714a05484af6eb6b5902656d1a2bdc0c0"
+      },
+      {
+        "name": "Jeb_Bush",
+        "scene": "mask",
+        "truth": 15,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 887.9934910000884,
+        "input_sha256": "b12a73309d784cc713bc06c53f7b0c89ab6b9ad77683d500d985cd2cf436c8fc"
+      },
+      {
+        "name": "Jeb_Bush",
+        "scene": "glasses",
+        "truth": 15,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 933.9850669998668,
+        "input_sha256": "4835b1a412642d0d1de3a47f8879562ee30a8b5432eb0dceeed3fc8c1c316b30"
+      },
+      {
+        "name": "Jeb_Bush",
+        "scene": "hat",
+        "truth": 15,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            15
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 863.5921900004178,
+        "input_sha256": "bc5510505aa60278b4e7d73f9d528ae5f12ef837746f7d6c56378d6f094478ba"
+      },
+      {
+        "name": "Jelena_Dokic",
+        "scene": "normal",
+        "truth": 16,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 881.4837489999263,
+        "input_sha256": "acafd57858bb3f67e04fd11360deded311e3550e54ff3098f2404011a3f8fdb4"
+      },
+      {
+        "name": "Jelena_Dokic",
+        "scene": "mask",
+        "truth": 16,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 974.0871690000859,
+        "input_sha256": "6c93a4920af60722bab476d79ef9011dcd4da9afb641c38c3e38cfdb5ec96ed6"
+      },
+      {
+        "name": "Jelena_Dokic",
+        "scene": "glasses",
+        "truth": 16,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 866.290632000073,
+        "input_sha256": "d968d7d4d3ee6e20b3108cf1081a1d6c340684b9e044808f25f980f5e9d07f9a"
+      },
+      {
+        "name": "Jelena_Dokic",
+        "scene": "hat",
+        "truth": 16,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            16
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 865.0616830000217,
+        "input_sha256": "a8bfc1ccecf2a09a54afd419047e714b7cf2df31ad1fd00a18a353a09b68933a"
+      },
+      {
+        "name": "Jennifer_Aniston",
+        "scene": "normal",
+        "truth": 17,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 957.9863889998705,
+        "input_sha256": "c4e218e5d904d2f8f599a443ff00c98b17404aec8ab89fdd41c7e2e3033e80e5"
+      },
+      {
+        "name": "Jennifer_Aniston",
+        "scene": "mask",
+        "truth": 17,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1067.2373309998875,
+        "input_sha256": "b9c024aeeb1a6c51c033020e8f3ebd9a23b18e5c846e1da5bcdf7bf92ce3f3e4"
+      },
+      {
+        "name": "Jennifer_Aniston",
+        "scene": "glasses",
+        "truth": 17,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 925.6902680003805,
+        "input_sha256": "f286b7ea1b53fc4291a2892ac3469785a845473eec748e3db1057e7ff3004a5f"
+      },
+      {
+        "name": "Jennifer_Aniston",
+        "scene": "hat",
+        "truth": 17,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            17
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 951.1271640003542,
+        "input_sha256": "23fc9ec5231b91b155fbb8490e8f5a8a4fe7a44a62d623b1e84b05ba5338428a"
+      },
+      {
+        "name": "Jennifer_Capriati",
+        "scene": "normal",
+        "truth": 18,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 961.5677159999905,
+        "input_sha256": "0cd64668ef6d79978f20d00102de88929164ec37329649f9dd162e7f756e4333"
+      },
+      {
+        "name": "Jennifer_Capriati",
+        "scene": "mask",
+        "truth": 18,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1372.5694069999008,
+        "input_sha256": "6d3b5dd8eed98e425af46ae75be346a2e33103a8646c1e91edaefd45127d3c65"
+      },
+      {
+        "name": "Jennifer_Capriati",
+        "scene": "glasses",
+        "truth": 18,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 948.8797690000865,
+        "input_sha256": "bc6a65762723bd2ed9595afe6200cd9384e3b66b4a05aa9029453b045e7595af"
+      },
+      {
+        "name": "Jennifer_Capriati",
+        "scene": "hat",
+        "truth": 18,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            18
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1156.5256080002655,
+        "input_sha256": "3fac27a463f5ab2e49648fcc1aed1b7a8304452b75a5e05ce415094c3890f9a6"
+      },
+      {
+        "name": "Jennifer_Lopez",
+        "scene": "normal",
+        "truth": 19,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1049.721419999969,
+        "input_sha256": "5deb2168fd81093da0008cac5ac7d4fbaf141b778590295cd09e03863c31766a"
+      },
+      {
+        "name": "Jennifer_Lopez",
+        "scene": "mask",
+        "truth": 19,
+        "face_count": 1,
+        "previous": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "raw_arcface": {
+          "correct": false,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [
+          {
+            "person_id": 19,
+            "name": "Jennifer_Lopez",
+            "similarity": 0.525600790977478,
+            "threshold": 0.5,
+            "confirmed": true,
+            "candidates": [
+              {
+                "person_id": 19,
+                "name": "Jennifer_Lopez",
+                "similarity": 0.525600790977478
+              },
+              {
+                "person_id": 16,
+                "name": "Jelena_Dokic",
+                "similarity": 0.17229875922203064
+              },
+              {
+                "person_id": 11,
+                "name": "Jay_Garner",
+                "similarity": 0.12253335118293762
+              },
+              {
+                "person_id": 18,
+                "name": "Jennifer_Capriati",
+                "similarity": 0.11204227060079575
+              },
+              {
+                "person_id": 7,
+                "name": "James_Blake",
+                "similarity": 0.10501804202795029
+              }
+            ],
+            "diagnostic": "遮挡复核确认（全脸与上半脸候选一致）",
+            "policy": "upper-face-consensus-v1",
+            "initial_similarity": 0.39501717686653137,
+            "initial_threshold": 0.435,
+            "regional_similarity": 0.525600790977478
+          }
+        ],
+        "elapsed_ms": 1225.344038000003,
+        "input_sha256": "7cf1747fefac3855d14bfe0a9256645315db672b211cb03f3a409ecdb3daf254"
+      },
+      {
+        "name": "Jennifer_Lopez",
+        "scene": "glasses",
+        "truth": 19,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 915.1846959998693,
+        "input_sha256": "26a2725170a9ef61793dcf4bed8e9aece182ec66983c2641117cec7ada87c5a5"
+      },
+      {
+        "name": "Jennifer_Lopez",
+        "scene": "hat",
+        "truth": 19,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            19
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1736.8157280002379,
+        "input_sha256": "ff9c9ef0385a274c9afc373674aade84b36a044b07a2b7ef2a96d53e0e9b5f7e"
+      },
+      {
+        "name": "Jeong_Se-hyun",
+        "scene": "normal",
+        "truth": 20,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1009.3039170001248,
+        "input_sha256": "b88c1ac734d0da42fe83cf973225af6c7f44718f9e6615e01a46d3d84d22a8da"
+      },
+      {
+        "name": "Jeong_Se-hyun",
+        "scene": "mask",
+        "truth": 20,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1110.9439189999648,
+        "input_sha256": "ea75c9e4259878411c1c68cbc15edc45785b9c481a13327272e886cbdadbdb60"
+      },
+      {
+        "name": "Jeong_Se-hyun",
+        "scene": "glasses",
+        "truth": 20,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1053.0136080001284,
+        "input_sha256": "486a1453a113bafaf015ef74108e6ad607ba8b7a6b31701de2e9c917aadfbfc6"
+      },
+      {
+        "name": "Jeong_Se-hyun",
+        "scene": "hat",
+        "truth": 20,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            20
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1422.6898160000019,
+        "input_sha256": "1ba1e375e51dd8df6fcec172849b5137ead345dcf0c68b3b506d6d2c9bfc2f3f"
+      },
+      {
+        "name": "Jiang_Zemin",
+        "scene": "normal",
+        "truth": 21,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1073.5454989999198,
+        "input_sha256": "15a96e851cc42358f4b466f37c69a764af831a9295f6953bc860ed914afb78bd"
+      },
+      {
+        "name": "Jiang_Zemin",
+        "scene": "mask",
+        "truth": 21,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 937.2064310000496,
+        "input_sha256": "51affaf424e5f78771aa8b704655e070c9190a03a92a48044b810d573db72c09"
+      },
+      {
+        "name": "Jiang_Zemin",
+        "scene": "glasses",
+        "truth": 21,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 967.2487580000961,
+        "input_sha256": "9d1b88aa5945a289fb138990b5d051719c39e059f8b8e95d2ebf0ddc96581a1e"
+      },
+      {
+        "name": "Jiang_Zemin",
+        "scene": "hat",
+        "truth": 21,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            21
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1162.3915260001922,
+        "input_sha256": "4343e0208b27ecb31d86365b687a2072230568a8a7cac0dc8a0f4ba175f19e0b"
+      },
+      {
+        "name": "Jim_Furyk",
+        "scene": "normal",
+        "truth": 22,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 935.4413119999663,
+        "input_sha256": "5486c7d826ade0b9f3b1610bde073ac25cf3c6bc631f488dc2f8246d822b0b40"
+      },
+      {
+        "name": "Jim_Furyk",
+        "scene": "mask",
+        "truth": 22,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 869.8114700000588,
+        "input_sha256": "e5fa287d5609fc219e9b74e553bc5a232dff1845bdf22d896b9205d9358ee74e"
+      },
+      {
+        "name": "Jim_Furyk",
+        "scene": "glasses",
+        "truth": 22,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 927.1467590001521,
+        "input_sha256": "060acbac4a1fcdf794282881a84c01960eb740e8cc58d36acd5d2fd4ca1704cc"
+      },
+      {
+        "name": "Jim_Furyk",
+        "scene": "hat",
+        "truth": 22,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "improved": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": true,
+          "ids": [
+            22
+          ]
+        },
+        "retries": [],
+        "elapsed_ms": 1018.628739000178,
+        "input_sha256": "d5a750eb4db26847b9d6cf3d4fa80dcf0dbc5d4710aafd084675487c4e4c597c"
+      },
+      {
+        "name": "Juan_Valencia_Osorio",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 952.2588139998334,
+        "input_sha256": "31471393e0598bf2516b78971d299efed7e8432082631321ee84e843b13d097d"
+      },
+      {
+        "name": "Juan_Valencia_Osorio",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 942.0869149998907,
+        "input_sha256": "ada52190762118757e4c1a991343921d99cf2a49e867bfb525768dbe543b6d9e"
+      },
+      {
+        "name": "Juan_Valencia_Osorio",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 912.7642680000463,
+        "input_sha256": "781b5666a1c3c523c87cb2cbfa3acab9704130c7042eca79ecda3cfec286b9a5"
+      },
+      {
+        "name": "Juan_Valencia_Osorio",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1074.6101770000678,
+        "input_sha256": "a2677177cc361670fef7f4f1b70120d05dd1c1e147fc7fe204760527f516fd18"
+      },
+      {
+        "name": "Koji_Uehara",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1086.929978000171,
+        "input_sha256": "5c3befc9e553a1f7ead7e0d57e2a5e962ffbbd24e1e530364325203b26526ae7"
+      },
+      {
+        "name": "Koji_Uehara",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 912.4288349999006,
+        "input_sha256": "54ef014ab4544cef9fac63cb26c543fc2371ec05da8800609d929442a5018b91"
+      },
+      {
+        "name": "Koji_Uehara",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1805.3184950003924,
+        "input_sha256": "b933307dac9509b776db92755e4c9f86f68ef04c79029f77580d6c29c1ea8e63"
+      },
+      {
+        "name": "Koji_Uehara",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 979.7453239998504,
+        "input_sha256": "fa308f818b32027a5882dff6a85aac13ec4d7ff7189f811db583297586ace2e8"
+      },
+      {
+        "name": "Kwon_Young-gil",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1125.9128510000664,
+        "input_sha256": "b876661818d6420e5501fc1d913dbb444444d1f344e7e977bb52036ab97687b6"
+      },
+      {
+        "name": "Kwon_Young-gil",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 2,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1464.3445530000463,
+        "input_sha256": "66edc74908fc5cced9085529a64e3f30154e7f7ef5fabc099c845c4da94757a5"
+      },
+      {
+        "name": "Kwon_Young-gil",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 855.6745400001091,
+        "input_sha256": "58e385ded8ed2b037e32dc8a336fc7883d69a1c32c253e8d874137bac0c42e19"
+      },
+      {
+        "name": "Kwon_Young-gil",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 841.4907129999847,
+        "input_sha256": "b2ae108705e601bdef2fbb6b16f05eda084318cd540aaae0cea1eb6fa877e480"
+      },
+      {
+        "name": "Leo_Ramirez",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 974.2663339998217,
+        "input_sha256": "3a539a3df61a5a0c5898e16d14b76a1b29f75d5bc8ec4091bc13946d03c943cb"
+      },
+      {
+        "name": "Leo_Ramirez",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1051.2449460002244,
+        "input_sha256": "e28a2844ddb089777ce61e2397ee64f27a7a77a438e0d43cc3fe9a71e05ea055"
+      },
+      {
+        "name": "Leo_Ramirez",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1046.6937240003062,
+        "input_sha256": "eb2dd765e539554eef0707254663b062f1da927b92ccddf1713df103fc7d1e5b"
+      },
+      {
+        "name": "Leo_Ramirez",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 925.6417130000045,
+        "input_sha256": "34341bda59b6ce90f45381c9007690d8381be647f26a25354326f3dd9e8afcc4"
+      },
+      {
+        "name": "Lewis_Booth",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1403.9745600002789,
+        "input_sha256": "34ec12d66ce15f1e62a13d8b95df378a96a72114a97216bda09b4fb0b2462d55"
+      },
+      {
+        "name": "Lewis_Booth",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1563.3025440001802,
+        "input_sha256": "77b6c45a0023a98ea1fe7b90ab543bd2a485d552e743113db4c54f90804b527a"
+      },
+      {
+        "name": "Lewis_Booth",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 936.2513900000522,
+        "input_sha256": "a5f06603cce654b729a19d0a1857cf5e84f65331ca4900e3aa7ed7eae6937e49"
+      },
+      {
+        "name": "Lewis_Booth",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 963.474222000059,
+        "input_sha256": "55a4781d84b67c9605f15510e60361a893142e0b8455725a25555c5826c32e21"
+      },
+      {
+        "name": "Lim_Dong-won",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1098.8556160000371,
+        "input_sha256": "56f2b792d870cdad328373afe4d12b0b53dac155200de5b16c50ea0657d7adbe"
+      },
+      {
+        "name": "Lim_Dong-won",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1310.0330649999705,
+        "input_sha256": "edb6eaaf2c9798a8ebf018017d13476a26936dd700c864430e082dd3f05b719c"
+      },
+      {
+        "name": "Lim_Dong-won",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1015.325612000197,
+        "input_sha256": "97142b4576fdf550850c3356131199bc8b7143f17c276967228df28a73e6f997"
+      },
+      {
+        "name": "Lim_Dong-won",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 1,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1009.2864160001227,
+        "input_sha256": "0df43c1e5166e0c1a3db9c01ecedda9c1512a484721b3f021262e849e3c4fa89"
+      },
+      {
+        "name": "Luis_Rosario_Huertas",
+        "scene": "normal",
+        "truth": null,
+        "face_count": 2,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1238.259011000082,
+        "input_sha256": "20df6a09abd046ddf5996094361811aaaee715f66e3bac60ca97eb069e504534"
+      },
+      {
+        "name": "Luis_Rosario_Huertas",
+        "scene": "mask",
+        "truth": null,
+        "face_count": 2,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1364.0093629996954,
+        "input_sha256": "9b6636a678ba676f73435216c11a63f8493ef266346f5e3d9a737026d9525421"
+      },
+      {
+        "name": "Luis_Rosario_Huertas",
+        "scene": "glasses",
+        "truth": null,
+        "face_count": 2,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1186.119490999772,
+        "input_sha256": "ae24591d7c50847ebefe185ee2558eeff9a57dc8aa4dfca468d864a0099acdba"
+      },
+      {
+        "name": "Luis_Rosario_Huertas",
+        "scene": "hat",
+        "truth": null,
+        "face_count": 2,
+        "previous": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "improved": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "raw_arcface": {
+          "correct": true,
+          "accepted": false,
+          "ids": []
+        },
+        "retries": [],
+        "elapsed_ms": 1205.1019759996962,
+        "input_sha256": "324a8a608c5580b9ac5f3aae534aa1f8fd3fa746cd312a2464446707f4137b03"
+      }
+    ]
+  }
+}
